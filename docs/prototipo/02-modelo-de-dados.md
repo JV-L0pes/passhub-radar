@@ -57,7 +57,7 @@ A rota é fixa (GRU → GIG nunca muda). A data de ida muda a cada viagem monito
 
 Os dados reais do piloto não estavam disponíveis no repositório. A migration `V2__seed_pilot_data.sql` cria, de forma determinística e ancorada na data em que o banco é migrado:
 
-- 5 rotas domésticas saindo de São Paulo: GRU → GIG, GRU → SSA, GRU → REC, GRU → POA, GRU → FLN;
+- 6 rotas domésticas saindo de São Paulo: GRU → GIG, GRU → SSA, GRU → REC, GRU → POA, GRU → FOR e GRU → FLN;
 - 6 viagens monitoradas com datas de ida entre 24 e 87 dias à frente;
 - ~75 cotações diárias para 5 viagens (histórico suficiente) e 5 cotações para 1 viagem (histórico insuficiente);
 - preços em reais plausíveis, com onda sazonal e ruído determinísticos, cobrindo os quatro resultados possíveis do radar: **bom preço**, **preço normal**, **acima do normal** e **histórico insuficiente**.

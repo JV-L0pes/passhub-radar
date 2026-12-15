@@ -17,9 +17,9 @@ Desenvolvimento guiado por testes (TDD): cada comportamento novo nasce de um tes
 
 - **Domínio:** `PriceRadarAnalyzerTest` sem Spring, com relógio/instantes fixos.
 - **Integração:** `@SpringBootTest(webEnvironment = RANDOM_PORT)` + `@Import(TestcontainersConfiguration.class)`, PostgreSQL 18 efêmero via `@ServiceConnection`. Cada teste cria seus próprios dados com IDs altos e limpa ao final, sem depender dos dados do seed.
-  - `TripRadarApiIT`: lista com os quatro status; detalhe com estatísticas e histórico; 404; shape JSON; validação de amostra mínima; histórico respeitando a janela; ordenação.
-  - `ObservationApiIT`: `POST` persiste e aparece no próximo `GET`; validações (preço zero/negativo, `observedAt` ausente) → 400; viagem inexistente → 404.
-  - `FlywayMigrationTest`: schema e seed aplicados; seis viagens do piloto presentes com os quatro status possíveis.
+  - `TripRadarApiTest`: seed com seis viagens e os quatro status; lista com os quatro status e campos do resumo; detalhe com estatísticas e histórico cronológico; histórico insuficiente; 404 com Problem Details.
+  - `ObservationApiTest`: `POST` persiste e vira o preço atual no `GET`; source em branco vira `manual`; validações (preço zero/negativo, `observedAt` ausente, `source` longo) → 400; viagem inexistente → 404.
+  - `RadarApplicationTests`: contexto Spring sobe com PostgreSQL via Testcontainers e Flyway aplica as migrations.
 - Comando: `cd backend && ./mvnw test` (ou `mvnw.cmd test` no Windows; usa Docker para o Testcontainers).
 
 ## Front-end

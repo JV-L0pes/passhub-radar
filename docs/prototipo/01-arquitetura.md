@@ -17,7 +17,7 @@ Protótipo em **monolito modular**: um único back-end Spring Boot e uma SPA Rea
 
 ## Back-end — DDD no contexto `radar`
 
-Pacote base: `br.com.passhub.radar.radar`. Dentro do contexto:
+Pacote base: `br.com.passhub.radar` (o contexto `radar` é o próprio módulo nesta fase). Dentro dele:
 
 | Camada | Responsabilidade | Exemplos |
 | --- | --- | --- |
