@@ -1,0 +1,130 @@
+import type { TripDetail, TripSummary } from '@/entities/trip/model/types'
+
+export const goodSummary: TripSummary = {
+  tripId: 1,
+  origin: { iata: 'GRU', city: 'São Paulo' },
+  destination: { iata: 'GIG', city: 'Rio de Janeiro' },
+  departureDate: '2027-01-18',
+  departureWeekday: 'MONDAY',
+  daysUntilDeparture: 34,
+  currentPriceCents: 32990,
+  currency: 'BRL',
+  observedAt: '2026-12-15T12:00:00Z',
+  classification: 'GOOD_PRICE',
+  typicalPriceCents: 42000,
+  variationFromTypicalPercent: -21.5,
+  sampleSize: 74,
+  minSamples: 14,
+}
+
+export const normalSummary: TripSummary = {
+  tripId: 3,
+  origin: { iata: 'GRU', city: 'São Paulo' },
+  destination: { iata: 'REC', city: 'Recife' },
+  departureDate: '2027-01-29',
+  departureWeekday: 'FRIDAY',
+  daysUntilDeparture: 45,
+  currentPriceCents: 76990,
+  currency: 'BRL',
+  observedAt: '2026-12-15T12:00:00Z',
+  classification: 'NORMAL',
+  typicalPriceCents: 78000,
+  variationFromTypicalPercent: -1.3,
+  sampleSize: 74,
+  minSamples: 14,
+}
+
+export const aboveSummary: TripSummary = {
+  tripId: 5,
+  origin: { iata: 'GRU', city: 'São Paulo' },
+  destination: { iata: 'FOR', city: 'Fortaleza' },
+  departureDate: '2027-02-12',
+  departureWeekday: 'FRIDAY',
+  daysUntilDeparture: 59,
+  currentPriceCents: 112990,
+  currency: 'BRL',
+  observedAt: '2026-12-15T12:00:00Z',
+  classification: 'ABOVE_NORMAL',
+  typicalPriceCents: 88000,
+  variationFromTypicalPercent: 28.4,
+  sampleSize: 74,
+  minSamples: 14,
+}
+
+export const insufficientSummary: TripSummary = {
+  tripId: 6,
+  origin: { iata: 'GRU', city: 'São Paulo' },
+  destination: { iata: 'FLN', city: 'Florianópolis' },
+  departureDate: '2027-01-08',
+  departureWeekday: 'FRIDAY',
+  daysUntilDeparture: 24,
+  currentPriceCents: 44990,
+  currency: 'BRL',
+  observedAt: '2026-12-15T12:00:00Z',
+  classification: 'INSUFFICIENT_DATA',
+  typicalPriceCents: null,
+  variationFromTypicalPercent: null,
+  sampleSize: 4,
+  minSamples: 14,
+}
+
+export const allSummaries: TripSummary[] = [
+  insufficientSummary,
+  goodSummary,
+  normalSummary,
+  aboveSummary,
+]
+
+export const goodDetail: TripDetail = {
+  tripId: 1,
+  origin: { iata: 'GRU', city: 'São Paulo' },
+  destination: { iata: 'GIG', city: 'Rio de Janeiro' },
+  departureDate: '2027-01-18',
+  departureWeekday: 'MONDAY',
+  daysUntilDeparture: 34,
+  current: { priceCents: 32990, currency: 'BRL', observedAt: '2026-12-15T12:00:00Z' },
+  classification: 'GOOD_PRICE',
+  windowDays: 90,
+  minSamples: 14,
+  statistics: {
+    sampleSize: 74,
+    periodStart: '2026-10-02T12:00:00Z',
+    periodEnd: '2026-12-14T12:00:00Z',
+    typicalPriceCents: 42000,
+    lowerBandCents: 39800,
+    upperBandCents: 51000,
+    minPriceCents: 37200,
+    maxPriceCents: 53400,
+    averagePriceCents: 43600,
+    positionPercentile: 9,
+    variationFromTypicalPercent: -21.5,
+    trend: 'DOWN',
+    trend7DaysPercent: -4.2,
+  },
+  history: [
+    { observedAt: '2026-12-13T12:00:00Z', priceCents: 44990 },
+    { observedAt: '2026-12-14T12:00:00Z', priceCents: 41200 },
+    { observedAt: '2026-12-15T12:00:00Z', priceCents: 32990 },
+  ],
+}
+
+export const insufficientDetail: TripDetail = {
+  tripId: 6,
+  origin: { iata: 'GRU', city: 'São Paulo' },
+  destination: { iata: 'FLN', city: 'Florianópolis' },
+  departureDate: '2027-01-08',
+  departureWeekday: 'FRIDAY',
+  daysUntilDeparture: 24,
+  current: { priceCents: 44990, currency: 'BRL', observedAt: '2026-12-15T12:00:00Z' },
+  classification: 'INSUFFICIENT_DATA',
+  windowDays: 90,
+  minSamples: 14,
+  statistics: null,
+  history: [
+    { observedAt: '2026-12-11T12:00:00Z', priceCents: 46990 },
+    { observedAt: '2026-12-12T12:00:00Z', priceCents: 46190 },
+    { observedAt: '2026-12-13T12:00:00Z', priceCents: 45590 },
+    { observedAt: '2026-12-14T12:00:00Z', priceCents: 45290 },
+    { observedAt: '2026-12-15T12:00:00Z', priceCents: 44990 },
+  ],
+}
