@@ -5,8 +5,6 @@ import java.time.Instant;
 import br.com.passhub.radar.domain.model.RadarStatistics;
 
 public record RadarStatisticsResponse(
-		int windowDays,
-		int minSamples,
 		int sampleSize,
 		Instant periodStart,
 		Instant periodEnd,
@@ -21,10 +19,8 @@ public record RadarStatisticsResponse(
 		String trend,
 		Double trend7DaysPercent) {
 
-	public static RadarStatisticsResponse from(RadarStatistics statistics, int windowDays, int minSamples) {
+	public static RadarStatisticsResponse from(RadarStatistics statistics) {
 		return new RadarStatisticsResponse(
-				windowDays,
-				minSamples,
 				statistics.sampleSize(),
 				statistics.periodStart(),
 				statistics.periodEnd(),

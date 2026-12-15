@@ -16,6 +16,8 @@ public record TripDetailResponse(
 		long daysUntilDeparture,
 		CurrentPriceResponse current,
 		String classification,
+		int windowDays,
+		int minSamples,
 		RadarStatisticsResponse statistics,
 		List<PricePointResponse> history) {
 
@@ -31,9 +33,9 @@ public record TripDetailResponse(
 				radar.daysUntilDeparture(),
 				CurrentPriceResponse.from(analysis.current()),
 				analysis.classification().name(),
-				analysis.statistics() == null ? null
-						: RadarStatisticsResponse.from(analysis.statistics(), analysis.windowDays(),
-								analysis.minSamples()),
+				analysis.windowDays(),
+				analysis.minSamples(),
+				analysis.statistics() == null ? null : RadarStatisticsResponse.from(analysis.statistics()),
 				analysis.history().stream().map(PricePointResponse::from).toList());
 	}
 }

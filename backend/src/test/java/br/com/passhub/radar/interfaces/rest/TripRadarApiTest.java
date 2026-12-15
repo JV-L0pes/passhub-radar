@@ -38,12 +38,11 @@ class TripRadarApiTest extends AbstractApiIT {
 			String classification,
 			Long typicalPriceCents,
 			Double variationFromTypicalPercent,
-			int sampleSize) {
+			int sampleSize,
+			int minSamples) {
 	}
 
 	record StatisticsDto(
-			int windowDays,
-			int minSamples,
 			int sampleSize,
 			Instant periodStart,
 			Instant periodEnd,
@@ -74,6 +73,8 @@ class TripRadarApiTest extends AbstractApiIT {
 			long daysUntilDeparture,
 			CurrentDto current,
 			String classification,
+			int windowDays,
+			int minSamples,
 			StatisticsDto statistics,
 			List<PricePointDto> history) {
 	}
@@ -138,6 +139,7 @@ class TripRadarApiTest extends AbstractApiIT {
 		assertEquals(25000L, good.typicalPriceCents());
 		assertEquals(-30.0, good.variationFromTypicalPercent());
 		assertEquals(16, good.sampleSize());
+		assertEquals(14, good.minSamples());
 		assertEquals(ChronoUnit.DAYS.between(today, today.plusDays(30)), good.daysUntilDeparture());
 		assertEquals(today.plusDays(30).getDayOfWeek().name(), good.departureWeekday());
 		assertNotNull(good.observedAt());
@@ -170,9 +172,9 @@ class TripRadarApiTest extends AbstractApiIT {
 		assertEquals(now, detail.current().observedAt());
 		assertNotNull(detail.statistics());
 
+		assertEquals(90, detail.windowDays());
+		assertEquals(14, detail.minSamples());
 		StatisticsDto stats = detail.statistics();
-		assertEquals(90, stats.windowDays());
-		assertEquals(14, stats.minSamples());
 		assertEquals(16, stats.sampleSize());
 		assertNotNull(stats.periodStart());
 		assertNotNull(stats.periodEnd());
@@ -212,6 +214,8 @@ class TripRadarApiTest extends AbstractApiIT {
 		TripDetailDto detail = getTrip(9001);
 
 		assertEquals("INSUFFICIENT_DATA", detail.classification());
+		assertEquals(90, detail.windowDays());
+		assertEquals(14, detail.minSamples());
 		assertNull(detail.statistics());
 		assertEquals(46000, detail.current().priceCents());
 		assertEquals(4, detail.history().size());

@@ -23,12 +23,13 @@ Lista as viagens monitoradas com o resumo do radar. Ordenada por data de ida, or
     "classification": "GOOD_PRICE",
     "typicalPriceCents": 42000,
     "variationFromTypicalPercent": -21.5,
-    "sampleSize": 74
+    "sampleSize": 74,
+    "minSamples": 14
   }
 ]
 ```
 
-Quando `classification = INSUFFICIENT_DATA`: `typicalPriceCents = null`, `variationFromTypicalPercent = null` e `sampleSize` é a quantidade de cotações anteriores (ex.: 4).
+Quando `classification = INSUFFICIENT_DATA`: `typicalPriceCents = null`, `variationFromTypicalPercent = null`, `sampleSize` é a quantidade de cotações anteriores (ex.: 4) e `minSamples` é o mínimo exigido (14).
 
 ## `GET /api/trips/{tripId}`
 
@@ -50,9 +51,9 @@ Detalhe da viagem para a tela do radar.
     "observedAt": "2026-12-15T12:00:00Z"
   },
   "classification": "GOOD_PRICE",
+  "windowDays": 90,
+  "minSamples": 14,
   "statistics": {
-    "windowDays": 90,
-    "minSamples": 14,
     "sampleSize": 74,
     "periodStart": "2026-10-02T12:00:00Z",
     "periodEnd": "2026-12-14T12:00:00Z",
@@ -73,7 +74,7 @@ Detalhe da viagem para a tela do radar.
 }
 ```
 
-- `statistics` é `null` quando `classification = INSUFFICIENT_DATA`; `history` traz todas as cotações da janela (incluindo a atual), em ordem cronológica.
+- `windowDays` e `minSamples` são as regras vigentes do radar e vêm sempre no detalhe; `statistics` é `null` quando `classification = INSUFFICIENT_DATA`. `history` traz todas as cotações da janela (incluindo a atual), em ordem cronológica.
 - `history` contém os pontos usados no gráfico.
 
 **404 Not Found** — viagem inexistente, corpo em Problem Details:

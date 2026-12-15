@@ -21,7 +21,8 @@ public record TripSummaryResponse(
 		String classification,
 		Long typicalPriceCents,
 		Double variationFromTypicalPercent,
-		int sampleSize) {
+		int sampleSize,
+		int minSamples) {
 
 	public static TripSummaryResponse from(TripRadar radar) {
 		RadarAnalysis analysis = radar.analysis();
@@ -40,6 +41,7 @@ public record TripSummaryResponse(
 				analysis.classification().name(),
 				statistics == null ? null : statistics.typicalPriceCents(),
 				statistics == null ? null : statistics.variationFromTypicalPercent(),
-				analysis.sampleSize());
+				analysis.sampleSize(),
+				analysis.minSamples());
 	}
 }
