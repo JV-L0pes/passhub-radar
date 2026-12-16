@@ -1,5 +1,7 @@
 # PassHub — Radar de Preços
 
+**Português** | [English](README.en.md)
+
 ## O que esse projeto faz
 
 O PassHub Radar de Preços guarda o histórico de preços de passagens de várias rotas ao longo do tempo e mostra, de forma clara, se o **menor preço atual de cada rota está abaixo ou acima do normal**. Em vez de o viajante olhar um valor solto na tela e tentar adivinhar se está caro, o radar compara esse valor com o histórico da própria rota e devolve um rótulo curto — bom preço, preço normal, acima do normal ou histórico insuficiente — sempre acompanhado dos números que justificam a resposta.
