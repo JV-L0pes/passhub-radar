@@ -108,7 +108,7 @@ Para regerar a migration de seed a partir do CSV: `node scripts/generate-seed-sq
 Testes:
 
 ```bash
-cd backend && ./mvnw test                      # 33 testes: domínio + integração HTTP→PostgreSQL (Testcontainers)
+cd backend && ./mvnw test                      # 34 testes: domínio + integração HTTP→PostgreSQL (Testcontainers) + integridade do seed
 cd frontend && pnpm test                       # 47 testes de unidade/componentes (Vitest + Testing Library + MSW)
 cd frontend && pnpm e2e                        # 9 testes E2E (Playwright) com back + front + banco reais
 ```

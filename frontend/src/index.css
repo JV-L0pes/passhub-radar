@@ -242,7 +242,7 @@
 @layer components {
   .shell {
     width: 100%;
-    max-width: 96rem;
+    max-width: 112rem;
     margin-inline: auto;
     padding-inline: clamp(1.25rem, 3vw, 3rem);
   }

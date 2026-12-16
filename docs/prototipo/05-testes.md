@@ -20,6 +20,7 @@ Desenvolvimento guiado por testes (TDD): cada comportamento novo nasce de um tes
   - `RouteRadarApiTest` (5): seed com as 6 rotas e 1008 ofertas da planilha (SSA→GIG bom preço, demais acima do normal, valores conferidos contra o CSV); lista com os quatro status em cenário próprio; detalhe com estatísticas, histórico diário e ofertas da última coleta; histórico insuficiente; 404 em Problem Details.
   - `ObservationApiTest` (5): `POST` cria oferta e ela vira o preço atual quando é a mais barata da data mais recente; duplicata (mesma rota, data, voo e companhia, sem diferenciar maiúsculas) → 409; validações (preço, data, companhia, voo, formato de data) → 400; rota inexistente → 404.
   - `InsightsApiTest` (2): matriz de companhias por rota (médias, dias como mais barata, destaque) e índice semanal normalizado por rota, conferidos contra a planilha real.
+  - `SeedDataIntegrityTest` (1): confere no PostgreSQL os totais da planilha — 6 rotas, 4 companhias, 1008 ofertas, soma de 61.018.994 centavos, contagens/somas/mínimos/máximos por rota e ausência de duplicatas na chave natural.
   - `RadarApplicationTests` (1): contexto sobe com Testcontainers e Flyway aplica schema + seed.
 - Comando: `cd backend && ./mvnw test` (no Windows, `mvnw.cmd test`; usa Docker para o Testcontainers).
 
@@ -46,7 +47,7 @@ Desenvolvimento guiado por testes (TDD): cada comportamento novo nasce de um tes
 
 ## Números atuais da suíte
 
-- Back-end: **33 testes** (20 de domínio + 12 de integração HTTP/PostgreSQL + 1 de contexto/Flyway).
+- Back-end: **34 testes** (20 de domínio + 13 de integração HTTP/PostgreSQL + 1 de contexto/Flyway).
 - Front-end: **47 testes** em 9 arquivos (inclui asserções dos small multiples do panorama, da matriz de companhias e do padrão semanal).
 - E2E Playwright: **9 testes** (viewport desktop padrão + mobile 390×844; cobre também as seções de companhias e semana).
 - Verificação visual complementar: dashboard e detalhe conferidos por screenshot nos temas claro e escuro em 390, 1024, 1440 e 1920 px, sem rolagem horizontal nem erros de console.
