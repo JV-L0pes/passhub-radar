@@ -6,6 +6,7 @@ Esta pasta separa o que é **contexto institucional** (por que o projeto existe,
 
 - [`institucional/01-contexto-e-problema.md`](institucional/01-contexto-e-problema.md) — a PassHub, o desafio, o usuário, a definição de "bom preço" e o impacto de errar.
 - [`institucional/02-pesquisa-e-referencias.md`](institucional/02-pesquisa-e-referencias.md) — o que aprendemos pesquisando Google Flights, Skyscanner e artigos sobre preço de passagens.
+- [`institucional/03-planilha-do-piloto.md`](institucional/03-planilha-do-piloto.md) — leitura da planilha real, hipóteses por coluna, decisão de modelagem e pergunta para o Tutor de IA.
 
 ## Protótipo
 
@@ -21,3 +22,4 @@ Esta pasta separa o que é **contexto institucional** (por que o projeto existe,
 - [`adr/0001-monolito-modular-ddd-e-fsd.md`](adr/0001-monolito-modular-ddd-e-fsd.md)
 - [`adr/0002-postgres-flyway-e-jdbc.md`](adr/0002-postgres-flyway-e-jdbc.md)
 - [`adr/0003-bom-preco-por-quartis.md`](adr/0003-bom-preco-por-quartis.md)
+- [`adr/0004-modelo-da-planilha-do-piloto.md`](adr/0004-modelo-da-planilha-do-piloto.md)

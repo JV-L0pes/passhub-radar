@@ -16,12 +16,12 @@ import br.com.passhub.radar.application.service.RadarQueryService;
 import br.com.passhub.radar.domain.model.PriceObservation;
 import br.com.passhub.radar.interfaces.rest.dto.ObservationCreatedResponse;
 import br.com.passhub.radar.interfaces.rest.dto.RecordObservationRequest;
-import br.com.passhub.radar.interfaces.rest.dto.TripDetailResponse;
-import br.com.passhub.radar.interfaces.rest.dto.TripSummaryResponse;
+import br.com.passhub.radar.interfaces.rest.dto.RouteDetailResponse;
+import br.com.passhub.radar.interfaces.rest.dto.RouteSummaryResponse;
 import jakarta.validation.Valid;
 
 @RestController
-@RequestMapping("/api/trips")
+@RequestMapping("/api/routes")
 public class RadarController {
 
 	private final RadarQueryService queryService;
@@ -34,21 +34,21 @@ public class RadarController {
 	}
 
 	@GetMapping
-	public List<TripSummaryResponse> list() {
-		return queryService.listAll().stream().map(TripSummaryResponse::from).toList();
+	public List<RouteSummaryResponse> list() {
+		return queryService.listAll().stream().map(RouteSummaryResponse::from).toList();
 	}
 
-	@GetMapping("/{tripId}")
-	public TripDetailResponse detail(@PathVariable long tripId) {
-		return TripDetailResponse.from(queryService.getById(tripId));
+	@GetMapping("/{routeId}")
+	public RouteDetailResponse detail(@PathVariable long routeId) {
+		return RouteDetailResponse.from(queryService.getById(routeId));
 	}
 
-	@PostMapping("/{tripId}/observations")
-	public ResponseEntity<ObservationCreatedResponse> recordObservation(@PathVariable long tripId,
+	@PostMapping("/{routeId}/observations")
+	public ResponseEntity<ObservationCreatedResponse> recordObservation(@PathVariable long routeId,
 			@Valid @RequestBody RecordObservationRequest request) {
-		PriceObservation created = observationService.record(tripId, request.priceCents(), request.observedAt(),
-				request.source());
-		return ResponseEntity.created(URI.create("/api/trips/" + tripId))
-				.body(ObservationCreatedResponse.from(tripId, created));
+		PriceObservation created = observationService.record(routeId, request.observedDate(),
+				request.airline(), request.flightNumber(), request.priceCents());
+		return ResponseEntity.created(URI.create("/api/routes/" + routeId))
+				.body(ObservationCreatedResponse.from(routeId, created));
 	}
 }

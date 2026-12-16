@@ -16,19 +16,30 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.ServletWebRequest;
 import org.springframework.web.context.request.WebRequest;
 
-import br.com.passhub.radar.application.service.TripNotFoundException;
+import br.com.passhub.radar.application.service.DuplicateObservationException;
+import br.com.passhub.radar.application.service.RouteNotFoundException;
 
 @RestControllerAdvice
 public class ApiExceptionHandler {
 
 	private static final Logger log = LoggerFactory.getLogger(ApiExceptionHandler.class);
 
-	@ExceptionHandler(TripNotFoundException.class)
-	public ResponseEntity<ProblemDetail> handleTripNotFound(TripNotFoundException exception, WebRequest request) {
+	@ExceptionHandler(RouteNotFoundException.class)
+	public ResponseEntity<ProblemDetail> handleRouteNotFound(RouteNotFoundException exception,
+			WebRequest request) {
 		ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, exception.getMessage());
-		problem.setTitle("Viagem não encontrada");
+		problem.setTitle("Rota não encontrada");
 		problem.setInstance(requestUri(request));
 		return problemResponse(HttpStatus.NOT_FOUND, problem);
+	}
+
+	@ExceptionHandler(DuplicateObservationException.class)
+	public ResponseEntity<ProblemDetail> handleDuplicateObservation(DuplicateObservationException exception,
+			WebRequest request) {
+		ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, exception.getMessage());
+		problem.setTitle("Oferta já registrada");
+		problem.setInstance(requestUri(request));
+		return problemResponse(HttpStatus.CONFLICT, problem);
 	}
 
 	@ExceptionHandler(MethodArgumentNotValidException.class)

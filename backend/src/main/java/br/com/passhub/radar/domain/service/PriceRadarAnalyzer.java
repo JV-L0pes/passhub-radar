@@ -2,18 +2,27 @@ package br.com.passhub.radar.domain.service;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.time.Instant;
-import java.time.temporal.ChronoUnit;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 
+import br.com.passhub.radar.domain.model.DailyPrice;
 import br.com.passhub.radar.domain.model.PriceClassification;
 import br.com.passhub.radar.domain.model.PriceObservation;
 import br.com.passhub.radar.domain.model.PriceTrend;
 import br.com.passhub.radar.domain.model.RadarAnalysis;
 import br.com.passhub.radar.domain.model.RadarStatistics;
 
+/**
+ * Analisa uma rota a partir das ofertas coletadas.
+ *
+ * <p>A série histórica usada no radar é o menor preço de cada dia ("daily best"):
+ * é o valor que um viajante disposto a escolher a melhor oferta da rota pagaria
+ * naquela data. O preço atual é a oferta mais barata da coleta mais recente.
+ */
 public final class PriceRadarAnalyzer {
 
 	public static final int WINDOW_DAYS = 90;
@@ -28,30 +37,54 @@ public final class PriceRadarAnalyzer {
 		if (observations == null || observations.isEmpty()) {
 			throw new IllegalArgumentException("É necessária ao menos uma cotação para analisar");
 		}
-		List<PriceObservation> sorted = observations.stream()
-				.sorted(Comparator.comparing(PriceObservation::observedAt))
+
+		LocalDate latestDate = observations.stream()
+				.map(PriceObservation::observedDate)
+				.max(LocalDate::compareTo)
+				.orElseThrow();
+
+		List<PriceObservation> latestOffers = observations.stream()
+				.filter(observation -> observation.observedDate().equals(latestDate))
+				.sorted(Comparator.comparingLong(PriceObservation::priceCents)
+						.thenComparing(PriceObservation::airline)
+						.thenComparing(PriceObservation::flightNumber))
 				.toList();
-		PriceObservation current = sorted.getLast();
-		Instant windowStart = current.observedAt().minus(WINDOW_DAYS, ChronoUnit.DAYS);
+		PriceObservation currentOffer = latestOffers.getFirst();
+		long currentPrice = currentOffer.priceCents();
 
-		List<PriceObservation> baseline = sorted.stream()
-				.filter(observation -> observation.observedAt().isBefore(current.observedAt()))
-				.filter(observation -> !observation.observedAt().isBefore(windowStart))
-				.toList();
-
-		List<PriceObservation> history = new ArrayList<>(baseline);
-		history.add(current);
-
-		if (baseline.size() < MIN_SAMPLES) {
-			return new RadarAnalysis(PriceClassification.INSUFFICIENT_DATA, current, null, history,
-					baseline.size(), WINDOW_DAYS, MIN_SAMPLES);
+		LocalDate windowStart = latestDate.minusDays(WINDOW_DAYS);
+		Map<LocalDate, Long> dailyMinByDate = new TreeMap<>();
+		for (PriceObservation observation : observations) {
+			LocalDate date = observation.observedDate();
+			if (date.isBefore(latestDate) && !date.isBefore(windowStart)) {
+				dailyMinByDate.merge(date, observation.priceCents(), Math::min);
+			}
 		}
 
-		List<Long> prices = baseline.stream().map(PriceObservation::priceCents).sorted().toList();
+		List<DailyPrice> history = new ArrayList<>();
+		for (Map.Entry<LocalDate, Long> entry : dailyMinByDate.entrySet()) {
+			history.add(new DailyPrice(entry.getKey(), entry.getValue()));
+		}
+		history.add(new DailyPrice(latestDate, currentPrice));
+		int offersCount = observations.size();
+
+		if (dailyMinByDate.size() < MIN_SAMPLES) {
+			return new RadarAnalysis(PriceClassification.INSUFFICIENT_DATA, currentOffer, latestOffers, null,
+					history, dailyMinByDate.size(), WINDOW_DAYS, MIN_SAMPLES, offersCount);
+		}
+
+		List<DailyPrice> baseline = new ArrayList<>();
+		for (Map.Entry<LocalDate, Long> entry : dailyMinByDate.entrySet()) {
+			baseline.add(new DailyPrice(entry.getKey(), entry.getValue()));
+		}
+
+		List<Long> prices = baseline.stream()
+				.map(DailyPrice::priceCents)
+				.sorted()
+				.toList();
 		long lowerBand = percentile(prices, 0.25);
 		long typical = percentile(prices, 0.50);
 		long upperBand = percentile(prices, 0.75);
-		long currentPrice = current.priceCents();
 
 		PriceClassification classification;
 		if (currentPrice <= lowerBand) {
@@ -69,10 +102,10 @@ public final class PriceRadarAnalyzer {
 		int positionPercentile = (int) Math.round(countAtOrBelow * 100.0 / prices.size());
 		long average = Math.round(prices.stream().mapToLong(Long::longValue).average().orElseThrow());
 
-		Instant trendCutoff = current.observedAt().minus(TREND_WINDOW_DAYS, ChronoUnit.DAYS);
-		PriceObservation trendReference = baseline.stream()
-				.filter(observation -> !observation.observedAt().isAfter(trendCutoff))
-				.max(Comparator.comparing(PriceObservation::observedAt))
+		LocalDate trendCutoff = latestDate.minusDays(TREND_WINDOW_DAYS);
+		DailyPrice trendReference = baseline.stream()
+				.filter(day -> !day.date().isAfter(trendCutoff))
+				.max(Comparator.comparing(DailyPrice::date))
 				.orElse(null);
 
 		Double trendPercent = null;
@@ -92,8 +125,8 @@ public final class PriceRadarAnalyzer {
 
 		RadarStatistics statistics = new RadarStatistics(
 				baseline.size(),
-				baseline.getFirst().observedAt(),
-				baseline.getLast().observedAt(),
+				baseline.getFirst().date(),
+				baseline.getLast().date(),
 				typical,
 				lowerBand,
 				upperBand,
@@ -105,8 +138,8 @@ public final class PriceRadarAnalyzer {
 				trendPercent,
 				trend);
 
-		return new RadarAnalysis(classification, current, statistics, history,
-				baseline.size(), WINDOW_DAYS, MIN_SAMPLES);
+		return new RadarAnalysis(classification, currentOffer, latestOffers, statistics, history,
+				baseline.size(), WINDOW_DAYS, MIN_SAMPLES, offersCount);
 	}
 
 	private static long percentile(List<Long> sortedPrices, double fraction) {

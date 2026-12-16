@@ -41,8 +41,8 @@ Stack: React + TypeScript + Vite + Tailwind CSS + shadcn/ui (componentes própri
 ```
 frontend/src/
   app/        providers, rotas, layout global, estilos
-  pages/      telas: painel do radar e detalhe da viagem
-  widgets/    blocos compostos: cabeçalho, grade de viagens, gráfico de histórico
+  pages/      telas: painel do radar e detalhe da rota
+  widgets/    blocos compostos: cabeçalho, KPIs, panorama de preços, distribuição, tabela/cartões, gráfico de histórico, ofertas da última coleta
   features/   interações: registrar preço (se presente), filtro/ordenação (se presente)
   entities/   modelo do domínio no cliente + API: trip, radar, status
   shared/     UI base (shadcn), http client, formatação (moeda, datas), configuração
@@ -52,8 +52,8 @@ Regra de dependência do FSD: camadas de cima podem importar de baixo, nunca o c
 
 A SPA tem duas rotas:
 
-- `/` — painel com todas as viagens monitoradas, preço atual, rótulo e explicação curta;
-- `/viagens/:tripId` — detalhe com estatísticas, gráfico do histórico, contexto da viagem e transparência do cálculo.
+- `/` — painel com todas as rotas monitoradas, menor preço atual, rótulo e explicação curta;
+- `/rotas/:routeId` — detalhe com estatísticas, gráfico do histórico (menor preço por dia), contexto, ofertas da última coleta e transparência do cálculo.
 
 Em desenvolvimento, o Vite faz proxy de `/api` para `http://localhost:8080`, evitando CORS. O back-end também libera CORS para `http://localhost:5173` por configuração.
 
@@ -69,5 +69,5 @@ Em desenvolvimento, o Vite faz proxy de `/api` para `http://localhost:8080`, evi
 
 - autenticação, multiusuário, alertas, ingestão automática de dados reais;
 - ida e volta, bagagem, companhias, aeroportos próximos;
-- cache, paginação e otimização de listagem (o piloto tem 6 viagens);
+- cache, paginação e otimização de listagem (o piloto tem 6 rotas e 1008 cotações);
 - observabilidade além de health check do Actuator.

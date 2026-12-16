@@ -1,127 +1,139 @@
 # API REST
 
-Base: `http://localhost:8080/api`. JSON em UTF-8. Datas `YYYY-MM-DD`, instantes ISO-8601 em UTC (ex.: `2026-12-15T12:00:00Z`). Dinheiro em centavos (`priceCents`). Classificações: `GOOD_PRICE`, `NORMAL`, `ABOVE_NORMAL`, `INSUFFICIENT_DATA`.
+Base: `http://localhost:8080/api`. JSON em UTF-8. Datas `YYYY-MM-DD`. Dinheiro em centavos (`priceCents`). Classificações: `GOOD_PRICE`, `NORMAL`, `ABOVE_NORMAL`, `INSUFFICIENT_DATA`.
 
-## `GET /api/trips`
+## `GET /api/routes`
 
-Lista as viagens monitoradas com o resumo do radar. Ordenada por data de ida, origem e destino.
+Lista as rotas monitoradas com o resumo do radar. Ordenada por origem e destino.
 
 **200 OK**
 
 ```json
 [
   {
-    "tripId": 1,
+    "routeId": 1,
     "origin": { "iata": "GRU", "city": "São Paulo" },
     "destination": { "iata": "GIG", "city": "Rio de Janeiro" },
-    "departureDate": "2027-01-18",
-    "departureWeekday": "MONDAY",
-    "daysUntilDeparture": 34,
-    "currentPriceCents": 32990,
+    "currentPriceCents": 79181,
     "currency": "BRL",
-    "observedAt": "2026-12-15T12:00:00Z",
-    "classification": "GOOD_PRICE",
-    "typicalPriceCents": 42000,
-    "lowerBandCents": 39800,
-    "upperBandCents": 51000,
-    "variationFromTypicalPercent": -21.5,
-    "sampleSize": 74,
-    "minSamples": 14
+    "currentAirline": "VoeJá",
+    "currentFlightNumber": "VJ4139",
+    "observedDate": "2026-12-13",
+    "classification": "ABOVE_NORMAL",
+    "typicalPriceCents": 70600,
+    "lowerBandCents": 65569,
+    "upperBandCents": 74450,
+    "variationFromTypicalPercent": 12.2,
+    "sampleSize": 89,
+    "minSamples": 14,
+    "offersCount": 230
   }
 ]
 ```
 
-Quando `classification = INSUFFICIENT_DATA`: `typicalPriceCents`, `lowerBandCents`, `upperBandCents` e `variationFromTypicalPercent` são `null`, `sampleSize` é a quantidade de cotações anteriores (ex.: 4) e `minSamples` é o mínimo exigido (14).
+- `currentPriceCents` é o **menor preço** da coleta mais recente (`observedDate`), com a companhia e o voo dessa oferta.
+- `sampleSize` é o número de **dias** na baseline; `offersCount` é o total de ofertas (linhas da planilha) da rota.
+- Quando `classification = INSUFFICIENT_DATA`: `typicalPriceCents`, `lowerBandCents`, `upperBandCents` e `variationFromTypicalPercent` são `null`.
 
-## `GET /api/trips/{tripId}`
+## `GET /api/routes/{routeId}`
 
-Detalhe da viagem para a tela do radar.
+Detalhe da rota para a tela do radar.
 
 **200 OK**
 
 ```json
 {
-  "tripId": 1,
+  "routeId": 1,
   "origin": { "iata": "GRU", "city": "São Paulo" },
   "destination": { "iata": "GIG", "city": "Rio de Janeiro" },
-  "departureDate": "2027-01-18",
-  "departureWeekday": "MONDAY",
-  "daysUntilDeparture": 34,
   "current": {
-    "priceCents": 32990,
+    "priceCents": 79181,
     "currency": "BRL",
-    "observedAt": "2026-12-15T12:00:00Z"
+    "airline": "VoeJá",
+    "flightNumber": "VJ4139",
+    "observedDate": "2026-12-13"
   },
-  "classification": "GOOD_PRICE",
+  "classification": "ABOVE_NORMAL",
   "windowDays": 90,
   "minSamples": 14,
+  "offersCount": 230,
   "statistics": {
-    "sampleSize": 74,
-    "periodStart": "2026-10-02T12:00:00Z",
-    "periodEnd": "2026-12-14T12:00:00Z",
-    "typicalPriceCents": 42000,
-    "lowerBandCents": 39800,
-    "upperBandCents": 51000,
-    "minPriceCents": 37200,
-    "maxPriceCents": 53400,
-    "averagePriceCents": 43600,
-    "positionPercentile": 9,
-    "variationFromTypicalPercent": -21.5,
+    "sampleSize": 89,
+    "periodStart": "2026-09-15",
+    "periodEnd": "2026-12-12",
+    "typicalPriceCents": 70600,
+    "lowerBandCents": 65569,
+    "upperBandCents": 74450,
+    "minPriceCents": 57416,
+    "maxPriceCents": 92454,
+    "averagePriceCents": 70472,
+    "positionPercentile": 91,
+    "variationFromTypicalPercent": 12.2,
     "trend": "DOWN",
-    "trend7DaysPercent": -4.2
+    "trend7DaysPercent": -7.6
   },
   "history": [
-    { "observedAt": "2026-10-02T12:00:00Z", "priceCents": 44990 }
+    { "date": "2026-09-15", "priceCents": 64307 }
+  ],
+  "latestOffers": [
+    { "airline": "VoeJá", "flightNumber": "VJ4139", "priceCents": 79181 },
+    { "airline": "CeuLinhas", "flightNumber": "CL2136", "priceCents": 81994 },
+    { "airline": "AeroSul", "flightNumber": "AS3370", "priceCents": 87879 }
   ]
 }
 ```
 
-- `windowDays` e `minSamples` são as regras vigentes do radar e vêm sempre no detalhe; `statistics` é `null` quando `classification = INSUFFICIENT_DATA`. `history` traz todas as cotações da janela (incluindo a atual), em ordem cronológica.
-- `history` contém os pontos usados no gráfico.
+- `statistics` é `null` quando `classification = INSUFFICIENT_DATA`.
+- `history` traz o **menor preço de cada dia** da janela (baseline + data atual), em ordem cronológica.
+- `latestOffers` traz todas as ofertas da coleta mais recente, ordenadas da mais barata para a mais cara.
 
-**404 Not Found** — viagem inexistente, corpo em Problem Details:
+**404 Not Found** — rota inexistente, em Problem Details:
 
 ```json
 {
   "type": "about:blank",
-  "title": "Viagem não encontrada",
+  "title": "Rota não encontrada",
   "status": 404,
-  "detail": "Viagem 999 não existe.",
-  "instance": "/api/trips/999"
+  "detail": "Rota 999 não existe.",
+  "instance": "/api/routes/999"
 }
 ```
 
-## `POST /api/trips/{tripId}/observations`
+## `POST /api/routes/{routeId}/observations`
 
-Registra uma nova cotação para a viagem (ingestão manual/simulada). Moeda fixa `BRL` no protótipo.
+Registra uma nova oferta para a rota (ingestão manual). Moeda fixa `BRL` e `source = manual` no protótipo.
 
 **Request**
 
 ```json
 {
-  "priceCents": 32990,
-  "observedAt": "2026-12-15T12:00:00Z",
-  "source": "manual"
+  "observedDate": "2026-12-14",
+  "airline": "VoeJá",
+  "flightNumber": "VJ1234",
+  "priceCents": 52000
 }
 ```
 
-Validações: `priceCents` inteiro positivo até `99999999`; `observedAt` obrigatório; `source` opcional até 40 caracteres (default `manual`).
+Validações: `observedDate` obrigatória; `airline` obrigatória até 80 caracteres; `flightNumber` obrigatório, 3 a 10 letras/dígitos; `priceCents` inteiro positivo até `99999999`. Companhia e número do voo são normalizados (trim; voo em maiúsculas).
 
-**201 Created** — header `Location: /api/trips/{tripId}`
+**201 Created** — header `Location: /api/routes/{routeId}`
 
 ```json
 {
-  "id": 450,
-  "tripId": 1,
-  "priceCents": 32990,
+  "id": 1009,
+  "routeId": 1,
+  "observedDate": "2026-12-14",
+  "airline": "VoeJá",
+  "flightNumber": "VJ1234",
+  "priceCents": 52000,
   "currency": "BRL",
-  "observedAt": "2026-12-15T12:00:00Z",
   "source": "manual"
 }
 ```
 
-**400 Bad Request** — validação, em Problem Details (ex.: `"priceCents deve ser maior que zero"`).
-**404 Not Found** — viagem inexistente.
+**400 Bad Request** — validação, em Problem Details.
+**404 Not Found** — rota inexistente.
+**409 Conflict** — já existe oferta para a mesma rota, data, voo e companhia (`title: "Oferta já registrada"`).
 
 ## `GET /actuator/health`
 
@@ -129,4 +141,4 @@ Health check exposto pelo Actuator (`{"status":"UP"}`).
 
 ## Erros
 
-Todos os erros de negócio/validação usam `application/problem+json` (RFC 9457) com `title`, `status`, `detail` e `instance`. Erros inesperados retornam 500 sem vazar stack trace.
+Todos os erros de negócio/validação usam `application/problem+json` (RFC 9457) com `title`, `status`, `detail` e `instance`.

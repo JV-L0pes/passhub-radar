@@ -9,9 +9,9 @@ const RadarDashboardPage = lazy(() =>
   })),
 )
 
-const TripDetailPage = lazy(() =>
-  import('@/pages/trip-detail/ui/TripDetailPage').then((module) => ({
-    default: module.TripDetailPage,
+const RouteDetailPage = lazy(() =>
+  import('@/pages/route-detail/ui/RouteDetailPage').then((module) => ({
+    default: module.RouteDetailPage,
   })),
 )
 
@@ -22,7 +22,7 @@ export function App() {
         <Suspense fallback={<div className="min-h-[60vh]" aria-hidden="true" />}>
           <Routes>
             <Route path="/" element={<RadarDashboardPage />} />
-            <Route path="/viagens/:tripId" element={<TripDetailPage />} />
+            <Route path="/rotas/:routeId" element={<RouteDetailPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </Suspense>

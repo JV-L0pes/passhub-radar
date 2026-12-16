@@ -1,12 +1,12 @@
 import { Link } from 'react-router-dom'
 import { cn } from 'cn'
-import { classificationTone } from '@/entities/trip/lib/classification'
-import type { Classification, TripSummary } from '@/entities/trip/model/types'
-import { TONE_STYLES } from '@/entities/trip/ui/toneStyles'
+import { classificationTone } from '@/entities/route/lib/classification'
+import type { Classification, RouteRadarSummary } from '@/entities/route/model/types'
+import { TONE_STYLES } from '@/entities/route/ui/toneStyles'
 import { formatBRL, formatDateShort, formatPercent } from '@/shared/lib/format'
 
 interface PriceOverviewCardProps {
-  trips: TripSummary[]
+  routes: RouteRadarSummary[]
   className?: string
 }
 
@@ -15,13 +15,13 @@ interface Domain {
   high: number
 }
 
-function buildDomain(trips: TripSummary[]): Domain {
+function buildDomain(routes: RouteRadarSummary[]): Domain {
   const values: number[] = []
-  for (const trip of trips) {
-    values.push(trip.currentPriceCents)
-    if (trip.typicalPriceCents != null) values.push(trip.typicalPriceCents)
-    if (trip.lowerBandCents != null) values.push(trip.lowerBandCents)
-    if (trip.upperBandCents != null) values.push(trip.upperBandCents)
+  for (const route of routes) {
+    values.push(route.currentPriceCents)
+    if (route.typicalPriceCents != null) values.push(route.typicalPriceCents)
+    if (route.lowerBandCents != null) values.push(route.lowerBandCents)
+    if (route.upperBandCents != null) values.push(route.upperBandCents)
   }
   if (values.length === 0) {
     return { low: 0, high: 1 }
@@ -43,8 +43,8 @@ function deltaClass(classification: Classification): string {
   return 'text-ash'
 }
 
-export function PriceOverviewCard({ trips, className }: PriceOverviewCardProps) {
-  const domain = buildDomain(trips)
+export function PriceOverviewCard({ routes, className }: PriceOverviewCardProps) {
+  const domain = buildDomain(routes)
 
   return (
     <section
@@ -60,8 +60,8 @@ export function PriceOverviewCard({ trips, className }: PriceOverviewCardProps) 
           >
             Panorama de preços
           </h2>
-          <p className="mt-2 max-w-[52ch] text-sm leading-relaxed text-ash">
-            Preço atual de cada viagem dentro da faixa típica dos últimos 90 dias.
+          <p className="mt-2 max-w-[56ch] text-sm leading-relaxed text-ash">
+            Menor preço atual de cada rota dentro da faixa típica dos últimos 90 dias.
           </p>
         </div>
         <ul
@@ -87,27 +87,27 @@ export function PriceOverviewCard({ trips, className }: PriceOverviewCardProps) 
       </div>
 
       <ul className="mt-8 border-t border-rule">
-        {trips.map((trip) => {
+        {routes.map((route) => {
           const hasBand =
-            trip.lowerBandCents != null &&
-            trip.upperBandCents != null &&
-            trip.typicalPriceCents != null
+            route.lowerBandCents != null &&
+            route.upperBandCents != null &&
+            route.typicalPriceCents != null
           return (
-            <li key={trip.tripId}>
+            <li key={route.routeId}>
               <Link
-                to={`/viagens/${trip.tripId}`}
+                to={`/rotas/${route.routeId}`}
                 className="group -mx-3 grid grid-cols-[minmax(0,82px)_minmax(0,1fr)_auto] items-center gap-4 border-b border-rule px-3 py-4 transition-colors duration-300 hover:bg-hover focus-visible:outline-none sm:grid-cols-[minmax(0,120px)_minmax(0,1fr)_auto] sm:gap-6"
               >
                 <div className="min-w-0">
                   <p className="flex items-center gap-1.5 font-mono text-[11px] font-medium tracking-[0.08em] text-ink uppercase">
-                    <span>{trip.origin.iata}</span>
+                    <span>{route.origin.iata}</span>
                     <span className="text-ash" aria-hidden="true">
                       →
                     </span>
-                    <span>{trip.destination.iata}</span>
+                    <span>{route.destination.iata}</span>
                   </p>
                   <p className="label mt-1.5 text-[0.55rem] text-ash">
-                    {formatDateShort(trip.departureDate)}
+                    {formatDateShort(route.observedDate)}
                   </p>
                 </div>
 
@@ -117,24 +117,24 @@ export function PriceOverviewCard({ trips, className }: PriceOverviewCardProps) 
                     <span
                       className="absolute top-1/2 h-2 -translate-y-1/2 border border-rule bg-[var(--ink-soft)]"
                       style={{
-                        left: `${position(trip.lowerBandCents!, domain)}%`,
+                        left: `${position(route.lowerBandCents!, domain)}%`,
                         width: `${Math.max(
-                          position(trip.upperBandCents!, domain) -
-                            position(trip.lowerBandCents!, domain),
+                          position(route.upperBandCents!, domain) -
+                            position(route.lowerBandCents!, domain),
                           1.5,
                         )}%`,
                       }}
                     />
                     <span
                       className="absolute top-1/2 h-3.5 w-px -translate-x-1/2 -translate-y-1/2 bg-ash"
-                      style={{ left: `${position(trip.typicalPriceCents!, domain)}%` }}
+                      style={{ left: `${position(route.typicalPriceCents!, domain)}%` }}
                     />
                     <span
                       className={cn(
                         'absolute top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 border-2 border-paper transition-transform duration-300 group-hover:scale-125',
-                        TONE_STYLES[classificationTone(trip.classification)].dot,
+                        TONE_STYLES[classificationTone(route.classification)].dot,
                       )}
-                      style={{ left: `${position(trip.currentPriceCents, domain)}%` }}
+                      style={{ left: `${position(route.currentPriceCents, domain)}%` }}
                     />
                   </div>
                 ) : (
@@ -149,16 +149,16 @@ export function PriceOverviewCard({ trips, className }: PriceOverviewCardProps) 
 
                 <div className="text-right">
                   <p className="text-sm font-semibold tracking-[-0.01em] text-ink tabular-nums">
-                    {formatBRL(trip.currentPriceCents)}
+                    {formatBRL(route.currentPriceCents)}
                   </p>
                   <p
                     className={cn(
                       'label mt-1 text-[0.55rem] tabular-nums',
-                      deltaClass(trip.classification),
+                      deltaClass(route.classification),
                     )}
                   >
-                    {trip.variationFromTypicalPercent != null
-                      ? `${formatPercent(trip.variationFromTypicalPercent)} vs típico`
+                    {route.variationFromTypicalPercent != null
+                      ? `${formatPercent(route.variationFromTypicalPercent)} vs típico`
                       : 'sem comparação'}
                   </p>
                 </div>

@@ -1,10 +1,6 @@
 package br.com.passhub.radar.interfaces.rest;
 
-import java.time.Instant;
 import java.time.LocalDate;
-import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
-import java.time.temporal.ChronoUnit;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -23,6 +19,8 @@ abstract class AbstractApiIT {
 
 	static final long TEST_ID_BASE = 9000L;
 
+	static final LocalDate BASE_DATE = LocalDate.of(2026, 12, 15);
+
 	@LocalServerPort
 	int port;
 
@@ -40,6 +38,7 @@ abstract class AbstractApiIT {
 	@AfterEach
 	void cleanup() {
 		jdbc.sql("DELETE FROM routes WHERE id >= :base").param("base", TEST_ID_BASE).update();
+		jdbc.sql("DELETE FROM airlines WHERE name LIKE 'Cia %'").update();
 	}
 
 	void insertRoute(long id, String origin, String destination) {
@@ -55,37 +54,37 @@ abstract class AbstractApiIT {
 				.update();
 	}
 
-	void insertTrip(long tripId, long routeId, LocalDate departureDate) {
-		jdbc.sql("INSERT INTO trips (id, route_id, departure_date) VALUES (:id, :routeId, :departureDate)")
-				.param("id", tripId)
-				.param("routeId", routeId)
-				.param("departureDate", departureDate)
+	void insertOffer(long routeId, String airline, String flightNumber, LocalDate observedDate, long priceCents) {
+		jdbc.sql("INSERT INTO airlines (name) VALUES (:name) ON CONFLICT (name) DO NOTHING")
+				.param("name", airline)
 				.update();
-	}
-
-	void insertObservation(long tripId, long priceCents, Instant observedAt) {
 		jdbc.sql("""
-				INSERT INTO price_observations (trip_id, price_cents, currency, observed_at, source)
-				VALUES (:tripId, :priceCents, 'BRL', :observedAt, 'test')
+				INSERT INTO price_observations
+				    (route_id, airline_id, flight_number, observed_date, price_cents, currency, source)
+				VALUES
+				    (:routeId, (SELECT id FROM airlines WHERE name = :airline), :flightNumber, :observedDate, :priceCents, 'BRL', 'test')
 				""")
-				.param("tripId", tripId)
+				.param("routeId", routeId)
+				.param("airline", airline)
+				.param("flightNumber", flightNumber)
+				.param("observedDate", observedDate)
 				.param("priceCents", priceCents)
-				.param("observedAt", OffsetDateTime.ofInstant(observedAt, ZoneOffset.UTC))
 				.update();
 	}
 
-	void seedEvenBaseline(long tripId, Instant currentTime, long currentPriceCents) {
+	void seedEvenBaseline(long routeId, LocalDate currentDate, long currentPriceCents) {
 		for (int daysAgo = 16; daysAgo >= 1; daysAgo--) {
 			long price = 10000L + (16 - daysAgo) * 2000L;
-			insertObservation(tripId, price, currentTime.minus(daysAgo, ChronoUnit.DAYS));
+			insertOffer(routeId, "Cia Base", String.format("BX%04d", daysAgo + 100),
+					currentDate.minusDays(daysAgo), price);
 		}
-		insertObservation(tripId, currentPriceCents, currentTime);
+		insertOffer(routeId, "Cia Atual", "AT1000", currentDate, currentPriceCents);
+		insertOffer(routeId, "Cia Cara", "CR2000", currentDate, currentPriceCents + 5000);
 	}
 
-	void createScenario(long routeId, long tripId, String origin, String destination, LocalDate departureDate,
-			Instant currentTime, long currentPriceCents) {
+	void createScenario(long routeId, String origin, String destination, LocalDate currentDate,
+			long currentPriceCents) {
 		insertRoute(routeId, origin, destination);
-		insertTrip(tripId, routeId, departureDate);
-		seedEvenBaseline(tripId, currentTime, currentPriceCents);
+		seedEvenBaseline(routeId, currentDate, currentPriceCents);
 	}
 }

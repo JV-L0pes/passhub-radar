@@ -1,13 +1,13 @@
 import { expect, test, type Page } from '@playwright/test'
 
-const tripsRegion = (page: Page) => page.getByRole('region', { name: 'Viagens monitoradas' })
+const routesRegion = (page: Page) => page.getByRole('region', { name: 'Rotas monitoradas' })
 
 async function horizontalOverflow(page: Page): Promise<number> {
   return page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
 }
 
 test.describe('Radar de preços', () => {
-  test('mostra indicadores, panorama, distribuição e as seis viagens do piloto', async ({
+  test('mostra indicadores, panorama, distribuição e as seis rotas da planilha', async ({
     page,
   }) => {
     await page.goto('/')
@@ -16,62 +16,61 @@ test.describe('Radar de preços', () => {
     await expect(page.getByText(/dados sintéticos do piloto/i).first()).toBeVisible()
 
     const kpis = page.getByRole('region', { name: 'Indicadores do radar' })
-    await expect(kpis).toContainText(/viagens monitoradas/i)
+    await expect(kpis).toContainText(/rotas monitoradas/i)
     await expect(kpis).toContainText(/bom preço agora/i)
-    await expect(kpis).toContainText(/2 viagens no quartil mais barato/i)
-    await expect(kpis).toContainText(/cotações no histórico/i)
-    await expect(kpis).toContainText('380')
-    await expect(kpis).toContainText(/1 viagem no quartil mais caro/i)
+    await expect(kpis).toContainText(/1 rota no quartil mais barato/i)
+    await expect(kpis).toContainText(/ofertas no histórico/i)
+    await expect(kpis).toContainText('1008')
+    await expect(kpis).toContainText(/5 rotas no quartil mais caro/i)
 
     const overview = page.getByRole('region', { name: 'Panorama de preços' })
     await expect(overview.getByRole('link')).toHaveCount(6)
-    await expect(overview.getByRole('link', { name: /GIG/ })).toContainText('21,7%')
-    await expect(overview.getByText(/coletando histórico/i)).toBeVisible()
+    await expect(overview.getByRole('link', { name: /GRU.*GIG/ })).toContainText('12,2%')
+    await expect(overview.getByRole('link', { name: /SSA.*GIG/ })).toContainText('11,6%')
 
     const distribution = page.getByRole('region', { name: 'Resultados do radar' })
     await expect(distribution).toContainText(/bom preço/i)
     await expect(distribution).toContainText(/preço normal/i)
     await expect(distribution).toContainText(/acima do normal/i)
     await expect(distribution).toContainText(/histórico insuficiente/i)
-    await expect(distribution).toContainText('33%')
+    await expect(distribution).toContainText('17%')
+    await expect(distribution).toContainText('83%')
 
-    const trips = tripsRegion(page)
-    await expect(trips.getByRole('table')).toBeVisible()
-    await expect(trips.getByRole('link')).toHaveCount(6)
-    await expect(trips.getByRole('row').filter({ hasText: 'GIG' })).toContainText(/bom preço/i)
-    await expect(trips.getByRole('row').filter({ hasText: 'FLN' })).toContainText(
-      /histórico insuficiente/i,
+    const routes = routesRegion(page)
+    await expect(routes.getByRole('table')).toBeVisible()
+    await expect(routes.getByRole('link')).toHaveCount(6)
+    await expect(routes.getByRole('row').filter({ hasText: /GRU.*GIG/ })).toContainText(
+      /acima do normal/i,
     )
-    await expect(trips.getByRole('row').filter({ hasText: 'FOR' })).toContainText(
+    await expect(routes.getByRole('row').filter({ hasText: /SSA.*GIG/ })).toContainText(
+      /bom preço/i,
+    )
+    await expect(routes.getByRole('row').filter({ hasText: /GRU.*CWB/ })).toContainText(
       /acima do normal/i,
     )
   })
 
-  test('filtra as viagens pelos resultados do radar', async ({ page }) => {
+  test('filtra as rotas pelos resultados do radar', async ({ page }) => {
     await page.goto('/')
-    const trips = tripsRegion(page)
-    await expect(trips.getByRole('link')).toHaveCount(6)
+    const routes = routesRegion(page)
+    await expect(routes.getByRole('link')).toHaveCount(6)
 
-    const goodTab = trips.getByRole('tab', { name: /^bom preço/i })
+    const goodTab = routes.getByRole('tab', { name: /^bom preço/i })
     await goodTab.click()
     await expect(goodTab).toHaveAttribute('aria-selected', 'true')
-    await expect(trips.getByRole('link')).toHaveCount(2)
-    await expect(trips.getByRole('link', { name: /GRU para SSA/ })).toBeVisible()
-    await expect(trips.getByRole('link', { name: /GRU para REC/ })).toHaveCount(0)
+    await expect(routes.getByRole('link')).toHaveCount(1)
+    await expect(routes.getByRole('link', { name: /SSA para GIG/ })).toBeVisible()
 
-    await trips.getByRole('tab', { name: /^acima do normal/i }).click()
-    await expect(trips.getByRole('link')).toHaveCount(1)
-    await expect(trips.getByRole('link', { name: /GRU para FOR/ })).toBeVisible()
+    await routes.getByRole('tab', { name: /^acima do normal/i }).click()
+    await expect(routes.getByRole('link')).toHaveCount(5)
+    await expect(routes.getByRole('link', { name: /GRU para GIG/ })).toBeVisible()
 
-    await trips.getByRole('tab', { name: /^preço normal/i }).click()
-    await expect(trips.getByRole('link')).toHaveCount(2)
+    await routes.getByRole('tab', { name: /^preço normal/i }).click()
+    await expect(routes.getByRole('link')).toHaveCount(0)
+    await expect(routes.getByText('Nenhuma rota neste filtro')).toBeVisible()
 
-    await trips.getByRole('tab', { name: /^histórico insuficiente/i }).click()
-    await expect(trips.getByRole('link')).toHaveCount(1)
-    await expect(trips.getByRole('link', { name: /GRU para FLN/ })).toBeVisible()
-
-    await trips.getByRole('tab', { name: /^todos/i }).click()
-    await expect(trips.getByRole('link')).toHaveCount(6)
+    await routes.getByRole('button', { name: 'Ver todas' }).click()
+    await expect(routes.getByRole('link')).toHaveCount(6)
   })
 
   test('navega pelo menu do topo e reflete o filtro na URL', async ({ page }) => {
@@ -81,9 +80,9 @@ test.describe('Radar de preços', () => {
     await nav.getByRole('link', { name: /bom preço/i }).click()
 
     await expect(page).toHaveURL(/\/\?status=GOOD_PRICE$/)
-    const trips = tripsRegion(page)
-    await expect(trips.getByRole('link')).toHaveCount(2)
-    await expect(trips.getByRole('link', { name: /GRU para SSA/ })).toBeVisible()
+    const routes = routesRegion(page)
+    await expect(routes.getByRole('link')).toHaveCount(1)
+    await expect(routes.getByRole('link', { name: /SSA para GIG/ })).toBeVisible()
     await expect(nav.getByRole('link', { name: /bom preço/i })).toHaveAttribute(
       'aria-current',
       'page',
@@ -91,25 +90,25 @@ test.describe('Radar de preços', () => {
 
     await nav.getByRole('link', { name: /visão geral/i }).click()
     await expect(page).toHaveURL(/\/$/)
-    await expect(trips.getByRole('link')).toHaveCount(6)
+    await expect(routes.getByRole('link')).toHaveCount(6)
   })
 
-  test('busca viagens por cidade ou código e limpa a busca', async ({ page }) => {
+  test('busca rotas por cidade ou código e limpa a busca', async ({ page }) => {
     await page.goto('/')
-    const trips = tripsRegion(page)
-    await expect(trips.getByRole('link')).toHaveCount(6)
+    const routes = routesRegion(page)
+    await expect(routes.getByRole('link')).toHaveCount(6)
 
-    const search = trips.getByRole('searchbox', { name: 'Buscar viagens' })
+    const search = routes.getByRole('searchbox', { name: 'Buscar viagens' })
     await search.fill('recife')
-    await expect(trips.getByRole('link')).toHaveCount(1)
-    await expect(trips.getByRole('link', { name: /GRU para REC/ })).toBeVisible()
+    await expect(routes.getByRole('link')).toHaveCount(1)
+    await expect(routes.getByRole('link', { name: /POA para REC/ })).toBeVisible()
 
     await search.fill('lisboa')
-    await expect(trips.getByText('Nenhuma viagem encontrada')).toBeVisible()
-    await expect(trips.getByRole('link')).toHaveCount(0)
+    await expect(routes.getByText('Nenhuma rota encontrada')).toBeVisible()
+    await expect(routes.getByRole('link')).toHaveCount(0)
 
-    await trips.getByRole('button', { name: 'Limpar busca' }).click()
-    await expect(trips.getByRole('link')).toHaveCount(6)
+    await routes.getByRole('button', { name: 'Limpar busca' }).click()
+    await expect(routes.getByRole('link')).toHaveCount(6)
   })
 
   test('alterna entre tema claro e escuro e persiste a escolha', async ({ page }) => {
@@ -117,12 +116,10 @@ test.describe('Radar de preços', () => {
     const html = page.locator('html')
     await expect(html).toHaveAttribute('data-theme', 'light')
 
-    const toDark = page.getByRole('button', { name: /mudar para o tema escuro/i })
-    await toDark.click()
+    await page.getByRole('button', { name: /mudar para o tema escuro/i }).click()
 
     await expect(html).toHaveAttribute('data-theme', 'dark')
     const toLight = page.getByRole('button', { name: /mudar para o tema claro/i })
-    await expect(toLight).toBeVisible()
     await expect(toLight).toHaveAttribute('aria-pressed', 'true')
 
     await page.reload()
@@ -132,17 +129,17 @@ test.describe('Radar de preços', () => {
     await expect(html).toHaveAttribute('data-theme', 'light')
   })
 
-  test('abre o detalhe de uma viagem com bom preço, gráfico e explicação do cálculo', async ({
+  test('abre o detalhe de uma rota com bom preço, gráfico, ofertas e metodologia', async ({
     page,
   }) => {
     await page.goto('/')
-    await tripsRegion(page)
-      .getByRole('link', { name: 'Ver detalhes da viagem GRU para GIG' })
+    await routesRegion(page)
+      .getByRole('link', { name: 'Ver detalhes da rota SSA para GIG' })
       .click()
 
-    await expect(page).toHaveURL(/\/viagens\/\d+$/)
+    await expect(page).toHaveURL(/\/rotas\/\d+$/)
     const main = page.getByRole('main')
-    await expect(main.getByRole('heading', { level: 1, name: 'GRU para GIG' })).toBeVisible()
+    await expect(main.getByRole('heading', { level: 1, name: 'SSA para GIG' })).toBeVisible()
     await expect(main.getByText(/^bom preço$/i)).toBeVisible()
     await expect(
       main.getByRole('heading', { name: 'O preço está abaixo do normal' }),
@@ -151,12 +148,12 @@ test.describe('Radar de preços', () => {
     const stats = main.getByRole('region', { name: 'Números do radar' })
     await expect(stats).toContainText(/preço típico/i)
     await expect(stats).toContainText(/faixa típica/i)
-    await expect(stats).toContainText(/cotações usadas/i)
-    await expect(stats).toContainText('74')
+    await expect(stats).toContainText(/dias no histórico/i)
+    await expect(stats).toContainText('89')
 
     const context = main.getByRole('region', { name: 'Contexto da viagem' })
-    await expect(context).toContainText(/antecedência/i)
-    await expect(context).toContainText(/dia da semana/i)
+    await expect(context).toContainText(/última coleta/i)
+    await expect(context).toContainText(/companhia mais barata/i)
     await expect(context).toContainText(/tendência \(7 dias\)/i)
     await expect(context).toContainText(/posição no histórico/i)
 
@@ -164,38 +161,44 @@ test.describe('Radar de preços', () => {
     await expect(main.locator('figure svg.recharts-surface').first()).toBeVisible()
     await expect(main.getByText(/^faixa típica$/i).last()).toBeVisible()
 
+    const offers = main.getByRole('region', { name: 'Ofertas da última coleta' })
+    await expect(offers).toContainText('Menor preço')
+    await expect(offers).toContainText('CeuLinhas')
+    await expect(offers).toContainText('RotaBrasil')
+    await expect(offers).toContainText('RB8558')
+
     await main.getByText(/como o radar calcula/i).click()
     await expect(main.getByText(/Quartis, não média/)).toBeVisible()
   })
 
-  test('mostra histórico insuficiente sem inventar um veredito de caro ou barato', async ({
+  test('abre o detalhe de uma rota acima do normal com as ofertas da última coleta', async ({
     page,
   }) => {
     await page.goto('/')
-    await tripsRegion(page)
-      .getByRole('link', { name: 'Ver detalhes da viagem GRU para FLN' })
+    await routesRegion(page)
+      .getByRole('link', { name: 'Ver detalhes da rota GRU para GIG' })
       .click()
 
+    await expect(page).toHaveURL(/\/rotas\/1$/)
     const main = page.getByRole('main')
+    await expect(main.getByRole('heading', { level: 1, name: 'GRU para GIG' })).toBeVisible()
     await expect(
-      main.getByRole('heading', { name: 'Ainda não dá para dizer se está caro ou barato' }),
+      main.getByRole('heading', { name: 'O preço está acima do normal' }),
     ).toBeVisible()
-    await expect(main.getByRole('region', { name: 'Histórico em formação' })).toContainText(
-      /4 de 14 cotações anteriores/i,
-    )
-    await expect(main.getByText(/^preço típico$/i)).toHaveCount(0)
-    await expect(main.getByText(/^histórico insuficiente$/i)).toBeVisible()
-    await expect(main.getByRole('heading', { name: 'Histórico de preços' })).toBeVisible()
-    await expect(main.getByRole('region', { name: 'Contexto da viagem' })).toContainText(
-      /antecedência/i,
-    )
+    await expect(main.getByText(/^acima do normal$/i)).toBeVisible()
+
+    const offers = main.getByRole('region', { name: 'Ofertas da última coleta' })
+    await expect(offers).toContainText('VoeJá')
+    await expect(offers).toContainText('CeuLinhas')
+    await expect(offers).toContainText('AeroSul')
+    await expect(offers).toContainText('VJ4139')
   })
 
-  test('mostra uma página de viagem não encontrada para um id inexistente', async ({ page }) => {
-    await page.goto('/viagens/999999')
+  test('mostra uma página de rota não encontrada para um id inexistente', async ({ page }) => {
+    await page.goto('/rotas/999999')
 
     const main = page.getByRole('main')
-    await expect(main.getByRole('heading', { name: 'Viagem não encontrada' })).toBeVisible()
+    await expect(main.getByRole('heading', { name: 'Rota não encontrada' })).toBeVisible()
     await expect(main.getByRole('link', { name: /voltar ao radar/i })).toBeVisible()
   })
 })
@@ -207,17 +210,18 @@ test.describe('Radar no celular', () => {
     await page.goto('/')
     await expect(page.getByRole('heading', { level: 1, name: 'Radar de preços' })).toBeVisible()
 
-    const trips = tripsRegion(page)
-    await expect(trips.getByRole('link')).toHaveCount(6)
-    await expect(trips.getByRole('table')).toHaveCount(0)
+    const routes = routesRegion(page)
+    await expect(routes.getByRole('link')).toHaveCount(6)
+    await expect(routes.getByRole('table')).toHaveCount(0)
     expect(await horizontalOverflow(page)).toBeLessThanOrEqual(1)
 
-    await trips
+    await routes
       .getByRole('link')
-      .filter({ hasText: 'GIG' })
+      .filter({ hasText: 'Salvador' })
+      .filter({ hasText: 'Rio de Janeiro' })
       .click()
     const main = page.getByRole('main')
-    await expect(main.getByRole('heading', { level: 1, name: 'GRU para GIG' })).toBeVisible()
+    await expect(main.getByRole('heading', { level: 1, name: 'SSA para GIG' })).toBeVisible()
     await expect(main.getByRole('heading', { name: 'Histórico de preços' })).toBeVisible()
     await expect(main.locator('figure svg.recharts-surface').first()).toBeVisible()
     expect(await horizontalOverflow(page)).toBeLessThanOrEqual(1)

@@ -2,18 +2,18 @@ import type { ReactNode } from 'react'
 import { useState } from 'react'
 import { ArrowClockwise, WarningCircle } from '@phosphor-icons/react'
 import { useSearchParams } from 'react-router-dom'
-import { fetchTrips } from '@/entities/trip/api/tripApi'
-import type { TripSummary } from '@/entities/trip/model/types'
-import { TripCard } from '@/entities/trip/ui/TripCard'
+import { fetchRoutes } from '@/entities/route/api/routeApi'
+import type { RouteRadarSummary } from '@/entities/route/model/types'
+import { RouteCard } from '@/entities/route/ui/RouteCard'
 import {
   applyFilter,
   countByFilter,
-  parseTripFilter,
-  type TripFilter,
-} from '@/features/filter-trips/model/tripFilter'
-import { ClassificationFilter } from '@/features/filter-trips/ui/ClassificationFilter'
-import { filterTripsByQuery } from '@/features/search-trips/model/tripSearch'
-import { TripSearchInput } from '@/features/search-trips/ui/TripSearchInput'
+  parseRouteFilter,
+  type RouteFilter,
+} from '@/features/filter-routes/model/routeFilter'
+import { ClassificationFilter } from '@/features/filter-routes/ui/ClassificationFilter'
+import { filterRoutesByQuery } from '@/features/search-routes/model/routeSearch'
+import { RouteSearchInput } from '@/features/search-routes/ui/RouteSearchInput'
 import { useMediaQuery } from '@/shared/lib/useMediaQuery'
 import { useResource } from '@/shared/lib/useResource'
 import { Button } from '@/shared/ui/button'
@@ -21,18 +21,18 @@ import { Skeleton } from '@/shared/ui/skeleton'
 import { PriceOverviewCard } from '@/widgets/price-overview/ui/PriceOverviewCard'
 import { RadarDistributionCard } from '@/widgets/radar-distribution/ui/RadarDistributionCard'
 import { RadarKpiGrid } from '@/widgets/radar-kpis/ui/RadarKpiGrid'
-import { TripsTable } from '@/widgets/trips-table/ui/TripsTable'
+import { RoutesTable } from '@/widgets/routes-table/ui/RoutesTable'
 
 const WINDOW_DAYS = 90
 
 export function RadarDashboardPage() {
-  const resource = useResource(fetchTrips)
+  const resource = useResource(fetchRoutes)
   const [searchParams, setSearchParams] = useSearchParams()
   const [query, setQuery] = useState('')
   const isDesktop = useMediaQuery('(min-width: 768px)')
-  const filter = parseTripFilter(searchParams.get('status'))
+  const filter = parseRouteFilter(searchParams.get('status'))
 
-  function changeFilter(next: TripFilter) {
+  function changeFilter(next: RouteFilter) {
     const nextParams = new URLSearchParams(searchParams)
     if (next === 'ALL') {
       nextParams.delete('status')
@@ -42,12 +42,8 @@ export function RadarDashboardPage() {
     setSearchParams(nextParams, { replace: true })
   }
 
-  const trips = resource.status === 'success' ? resource.data : null
-  const routeCount =
-    trips != null
-      ? new Set(trips.map((trip) => `${trip.origin.iata}-${trip.destination.iata}`)).size
-      : null
-  const minSamples = trips?.[0]?.minSamples ?? 14
+  const routes = resource.status === 'success' ? resource.data : null
+  const minSamples = routes?.[0]?.minSamples ?? 14
 
   return (
     <div className="shell pt-10 pb-16 sm:pt-14 lg:pt-16">
@@ -58,9 +54,9 @@ export function RadarDashboardPage() {
             Radar de preços
           </h1>
           <p className="mt-6 max-w-[46ch] text-[1.02rem] leading-[1.65] text-ash">
-            Acompanhe se o preço de cada viagem está{' '}
+            Acompanhe se o menor preço de cada rota está{' '}
             <strong className="font-semibold text-ink">caro ou barato</strong> em relação ao
-            histórico da mesma rota e data.
+            histórico de cotações da mesma rota.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-4">
             <Button variant="outline" onClick={resource.reload} className="h-10 px-4">
@@ -76,15 +72,17 @@ export function RadarDashboardPage() {
           className="flex flex-col justify-end gap-6 border-t border-rule pt-7 lg:border-t-0 lg:border-l lg:border-rule lg:pt-0 lg:pl-8"
         >
           <RailItem label="Base">
-            {trips != null ? `${trips.length} viagens · ${routeCount} rotas` : '—'}
+            {routes != null
+              ? `${routes.length} ${routes.length === 1 ? 'rota' : 'rotas'} · ${routes.reduce((sum, route) => sum + route.offersCount, 0)} ofertas`
+              : '—'}
           </RailItem>
           <RailItem label="Janela">{WINDOW_DAYS} dias de cotações</RailItem>
-          <RailItem label="Mínimo">{minSamples} cotações anteriores</RailItem>
+          <RailItem label="Mínimo">{minSamples} dias de histórico</RailItem>
           <div>
             <p className="label text-ash">Dados</p>
             <p className="mt-2 flex items-center gap-2 font-mono text-[11px] font-medium tracking-[0.06em] text-gold uppercase">
               <span className="live-dot" aria-hidden="true" />
-              Sintéticos do piloto
+              Planilha do piloto
             </p>
           </div>
         </aside>
@@ -99,11 +97,11 @@ export function RadarDashboardPage() {
           <DashboardEmpty />
         ) : (
           <>
-            <RadarKpiGrid trips={resource.data} />
-            <PriceOverviewCard trips={resource.data} className="mt-16" />
-            <RadarDistributionCard trips={resource.data} className="mt-16" />
-            <TripsPanel
-              trips={resource.data}
+            <RadarKpiGrid routes={resource.data} />
+            <PriceOverviewCard routes={resource.data} className="mt-16" />
+            <RadarDistributionCard routes={resource.data} className="mt-16" />
+            <RoutesPanel
+              routes={resource.data}
               filter={filter}
               onFilterChange={changeFilter}
               query={query}
@@ -131,7 +129,7 @@ function DashboardLoading() {
   return (
     <>
       <div role="status" className="sr-only">
-        Carregando viagens monitoradas…
+        Carregando rotas monitoradas…
       </div>
       <div aria-hidden="true">
         <div className="mt-12 grid grid-cols-2 border-t-2 border-ink lg:grid-cols-4">
@@ -184,7 +182,7 @@ function DashboardEmpty() {
     <div className="mt-12 border border-dashed border-rule px-6 py-20 text-center">
       <p className="label text-ash">Radar vazio</p>
       <h2 className="display mt-4 text-[clamp(1.8rem,3.2vw,2.6rem)] text-ink">
-        Nenhuma viagem monitorada ainda
+        Nenhuma rota monitorada ainda
       </h2>
       <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-ash">
         Assim que uma rota tiver cotações de preço registradas, ela aparece aqui com o radar.
@@ -193,45 +191,45 @@ function DashboardEmpty() {
   )
 }
 
-interface TripsPanelProps {
-  trips: TripSummary[]
-  filter: TripFilter
-  onFilterChange: (filter: TripFilter) => void
+interface RoutesPanelProps {
+  routes: RouteRadarSummary[]
+  filter: RouteFilter
+  onFilterChange: (filter: RouteFilter) => void
   query: string
   onQueryChange: (query: string) => void
   isDesktop: boolean
 }
 
-function TripsPanel({
-  trips,
+function RoutesPanel({
+  routes,
   filter,
   onFilterChange,
   query,
   onQueryChange,
   isDesktop,
-}: TripsPanelProps) {
-  const searched = filterTripsByQuery(trips, query)
+}: RoutesPanelProps) {
+  const searched = filterRoutesByQuery(routes, query)
   const counts = countByFilter(searched)
   const visible = applyFilter(searched, filter)
 
   return (
-    <section aria-labelledby="trips-title" className="mt-16 border-t-2 border-ink pt-5">
+    <section aria-labelledby="routes-title" className="mt-16 border-t-2 border-ink pt-5">
       <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
         <div>
-          <p className="label text-ash">03 — Viagens</p>
+          <p className="label text-ash">03 — Rotas</p>
           <div className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-1">
-            <h2 id="trips-title" className="display text-[clamp(1.9rem,3.4vw,2.8rem)] text-ink">
-              Viagens monitoradas
+            <h2 id="routes-title" className="display text-[clamp(1.9rem,3.4vw,2.8rem)] text-ink">
+              Rotas monitoradas
             </h2>
             <span className="label text-ash">
               {visible.length} {visible.length === 1 ? 'exibida' : 'exibidas'}
             </span>
           </div>
           <p className="mt-2 text-sm text-ash">
-            Preço atual comparado com o histórico da mesma rota e data.
+            Menor preço atual comparado com o histórico de cotações da mesma rota.
           </p>
         </div>
-        <TripSearchInput value={query} onChange={onQueryChange} />
+        <RouteSearchInput value={query} onChange={onQueryChange} />
       </div>
 
       <div className="mt-6">
@@ -241,7 +239,7 @@ function TripsPanel({
       <div className="mt-7">
         {searched.length === 0 ? (
           <EmptyPanel
-            title="Nenhuma viagem encontrada"
+            title="Nenhuma rota encontrada"
             description="Tente buscar por outro destino, cidade ou código IATA."
             action={
               <Button variant="outline" size="sm" onClick={() => onQueryChange('')}>
@@ -251,8 +249,8 @@ function TripsPanel({
           />
         ) : visible.length === 0 ? (
           <EmptyPanel
-            title="Nenhuma viagem neste filtro"
-            description="Escolha outro resultado do radar para ver as demais viagens."
+            title="Nenhuma rota neste filtro"
+            description="Escolha outro resultado do radar para ver as demais rotas."
             action={
               <Button variant="outline" size="sm" onClick={() => onFilterChange('ALL')}>
                 Ver todas
@@ -261,20 +259,20 @@ function TripsPanel({
           />
         ) : isDesktop ? (
           <>
-            <TripsTable trips={visible} />
+            <RoutesTable routes={visible} />
             <div className="label flex items-center justify-between gap-3 border-b border-rule py-4 text-ash">
               <span>
-                {visible.length === trips.length
-                  ? `${trips.length} ${trips.length === 1 ? 'viagem monitorada' : 'viagens monitoradas'}`
-                  : `Exibindo ${visible.length} de ${trips.length} viagens`}
+                {visible.length === routes.length
+                  ? `${routes.length} ${routes.length === 1 ? 'rota monitorada' : 'rotas monitoradas'}`
+                  : `Exibindo ${visible.length} de ${routes.length} rotas`}
               </span>
               <span>Preços em BRL</span>
             </div>
           </>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2">
-            {visible.map((trip) => (
-              <TripCard key={trip.tripId} trip={trip} />
+            {visible.map((route) => (
+              <RouteCard key={route.routeId} route={route} />
             ))}
           </div>
         )}

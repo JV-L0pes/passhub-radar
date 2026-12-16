@@ -2,13 +2,10 @@ import { describe, expect, it } from 'vitest'
 import {
   formatBRL,
   formatBRLCompact,
-  formatChartDate,
   formatDate,
   formatDateShort,
-  formatDateTime,
-  formatDaysUntil,
+  formatDayMonth,
   formatPercent,
-  formatWeekday,
 } from './format'
 
 describe('formatBRL', () => {
@@ -36,36 +33,17 @@ describe('formatPercent', () => {
   })
 })
 
-describe('formatWeekday', () => {
-  it('translates weekday names to Portuguese', () => {
-    expect(formatWeekday('MONDAY')).toBe('segunda-feira')
-    expect(formatWeekday('FRIDAY')).toBe('sexta-feira')
-    expect(formatWeekday('SUNDAY')).toBe('domingo')
-  })
-})
-
 describe('date formatting', () => {
-  it('formats a departure date without timezone drift', () => {
+  it('formats a calendar date without timezone drift', () => {
     expect(formatDate('2027-01-18')).toBe('18 de janeiro de 2027')
     expect(formatDateShort('2027-01-18')).toBe('18 de jan.')
-  })
-
-  it('formats instants in Brazilian time', () => {
-    expect(formatDateTime('2026-12-15T12:00:00Z')).toBe('15/12/2026, 09:00')
-    expect(formatChartDate('2026-12-15T12:00:00Z')).toBe('15/12')
-    expect(formatChartDate('2026-10-02T12:00:00Z')).toBe('02/10')
+    expect(formatDayMonth('2026-09-15')).toBe('15/09')
+    expect(formatDayMonth('2026-12-13')).toBe('13/12')
   })
 
   it('returns a placeholder for invalid dates', () => {
-    expect(formatDateTime('not-a-date')).toBe('—')
-    expect(formatChartDate('not-a-date')).toBe('—')
-  })
-})
-
-describe('formatDaysUntil', () => {
-  it('formats the countdown to departure', () => {
-    expect(formatDaysUntil(34)).toBe('34 dias')
-    expect(formatDaysUntil(1)).toBe('1 dia')
-    expect(formatDaysUntil(0)).toBe('hoje')
+    expect(formatDate('not-a-date')).toBe('—')
+    expect(formatDateShort('not-a-date')).toBe('—')
+    expect(formatDayMonth('15/12/2026')).toBe('—')
   })
 })

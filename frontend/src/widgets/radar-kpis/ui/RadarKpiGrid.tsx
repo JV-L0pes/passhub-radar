@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react'
 import { cn } from 'cn'
-import { classificationTone } from '@/entities/trip/lib/classification'
-import type { Classification, TripSummary } from '@/entities/trip/model/types'
-import { TONE_STYLES } from '@/entities/trip/ui/toneStyles'
+import { classificationTone } from '@/entities/route/lib/classification'
+import type { Classification, RouteRadarSummary } from '@/entities/route/model/types'
+import { TONE_STYLES } from '@/entities/route/ui/toneStyles'
 
 interface RadarKpiGridProps {
-  trips: TripSummary[]
+  routes: RouteRadarSummary[]
 }
 
 interface KpiCellProps {
@@ -42,45 +42,41 @@ function plural(count: number, singular: string, pluralForm: string): string {
   return count === 1 ? singular : pluralForm
 }
 
-export function RadarKpiGrid({ trips }: RadarKpiGridProps) {
+export function RadarKpiGrid({ routes }: RadarKpiGridProps) {
   const counts: Record<Classification, number> = {
     GOOD_PRICE: 0,
     NORMAL: 0,
     ABOVE_NORMAL: 0,
     INSUFFICIENT_DATA: 0,
   }
-  for (const trip of trips) {
-    counts[trip.classification] += 1
+  for (const route of routes) {
+    counts[route.classification] += 1
   }
 
-  const totalQuotes = trips.reduce((sum, trip) => sum + trip.sampleSize + 1, 0)
+  const totalOffers = routes.reduce((sum, route) => sum + route.offersCount, 0)
   const goodCount = counts.GOOD_PRICE
   const aboveCount = counts.ABOVE_NORMAL
 
   const goodHint =
     goodCount === 0
-      ? 'nenhuma viagem no quartil mais barato'
-      : `${goodCount} ${plural(goodCount, 'viagem', 'viagens')} no quartil mais barato`
+      ? 'nenhuma rota no quartil mais barato'
+      : `${goodCount} ${plural(goodCount, 'rota', 'rotas')} no quartil mais barato`
   const aboveHint =
     aboveCount === 0
-      ? 'nenhuma viagem no quartil mais caro'
-      : `${aboveCount} ${plural(aboveCount, 'viagem', 'viagens')} no quartil mais caro`
+      ? 'nenhuma rota no quartil mais caro'
+      : `${aboveCount} ${plural(aboveCount, 'rota', 'rotas')} no quartil mais caro`
 
   return (
     <section
       aria-label="Indicadores do radar"
       className="mt-12 grid grid-cols-2 border-t-2 border-ink lg:grid-cols-4 lg:border-b lg:border-rule"
     >
-      <KpiCell
-        label="Viagens monitoradas"
-        value={String(trips.length)}
-        hint="com histórico próprio"
-      >
+      <KpiCell label="Rotas monitoradas" value={String(routes.length)} hint="com histórico próprio">
         <div className="flex shrink-0 items-center gap-1" aria-hidden="true">
-          {trips.map((trip) => (
+          {routes.map((route) => (
             <span
-              key={trip.tripId}
-              className={cn('size-1.5', TONE_STYLES[classificationTone(trip.classification)].dot)}
+              key={route.routeId}
+              className={cn('size-1.5', TONE_STYLES[classificationTone(route.classification)].dot)}
             />
           ))}
         </div>
@@ -92,9 +88,9 @@ export function RadarKpiGrid({ trips }: RadarKpiGridProps) {
         tone={goodCount > 0 ? 'good' : 'muted'}
       />
       <KpiCell
-        label="Cotações no histórico"
-        value={String(totalQuotes)}
-        hint="coletas diárias no histórico recente"
+        label="Ofertas no histórico"
+        value={String(totalOffers)}
+        hint="cotações da planilha do piloto"
       />
       <KpiCell
         label="Acima do normal"

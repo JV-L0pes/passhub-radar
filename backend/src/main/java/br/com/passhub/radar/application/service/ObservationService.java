@@ -1,11 +1,12 @@
 package br.com.passhub.radar.application.service;
 
-import java.time.Instant;
+import java.time.LocalDate;
+import java.util.Locale;
 
 import org.springframework.stereotype.Service;
 
 import br.com.passhub.radar.application.port.out.PriceObservationRepository;
-import br.com.passhub.radar.application.port.out.TripRepository;
+import br.com.passhub.radar.application.port.out.RouteRepository;
 import br.com.passhub.radar.domain.model.PriceObservation;
 
 @Service
@@ -15,20 +16,26 @@ public class ObservationService {
 
 	private static final String DEFAULT_SOURCE = "manual";
 
-	private final TripRepository tripRepository;
+	private final RouteRepository routeRepository;
 
 	private final PriceObservationRepository observationRepository;
 
-	public ObservationService(TripRepository tripRepository, PriceObservationRepository observationRepository) {
-		this.tripRepository = tripRepository;
+	public ObservationService(RouteRepository routeRepository,
+			PriceObservationRepository observationRepository) {
+		this.routeRepository = routeRepository;
 		this.observationRepository = observationRepository;
 	}
 
-	public PriceObservation record(long tripId, long priceCents, Instant observedAt, String source) {
-		tripRepository.findById(tripId).orElseThrow(() -> new TripNotFoundException(tripId));
-		String effectiveSource = (source == null || source.isBlank()) ? DEFAULT_SOURCE : source.trim();
-		PriceObservation draft = new PriceObservation(null, priceCents, DEFAULT_CURRENCY, observedAt,
-				effectiveSource);
-		return observationRepository.save(tripId, draft);
+	public PriceObservation record(long routeId, LocalDate observedDate, String airline, String flightNumber,
+			long priceCents) {
+		routeRepository.findById(routeId).orElseThrow(() -> new RouteNotFoundException(routeId));
+		String normalizedAirline = airline.trim();
+		String normalizedFlightNumber = flightNumber.trim().toUpperCase(Locale.ROOT);
+		if (observationRepository.existsOffer(routeId, observedDate, normalizedFlightNumber, normalizedAirline)) {
+			throw new DuplicateObservationException();
+		}
+		PriceObservation draft = new PriceObservation(null, observedDate, normalizedAirline,
+				normalizedFlightNumber, priceCents, DEFAULT_CURRENCY, DEFAULT_SOURCE);
+		return observationRepository.save(routeId, draft);
 	}
 }

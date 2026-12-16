@@ -26,7 +26,7 @@ export async function getJson<T>(path: string): Promise<T> {
   if (!response.ok) {
     throw new ApiError(
       response.status,
-      response.status === 404 ? 'Viagem não encontrada.' : REQUEST_ERROR_MESSAGE,
+      response.status === 404 ? 'Rota não encontrada.' : REQUEST_ERROR_MESSAGE,
     )
   }
 

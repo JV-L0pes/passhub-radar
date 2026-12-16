@@ -23,13 +23,14 @@ Execução native (eu mesmo implemento nesta sessão), em ciclos TDD com commits
 - [x] **12. Verificação final e documentação** — suítes verdes, build de produção, screenshots revisados (390/1024/1440/1920 px), sem overflow horizontal em 768/1024/1536/1920 px, README e docs atualizados, push.
 - [x] **13. Refatoração visual premium (dark shadcn dashboard)** — tema escuro com tokens shadcn, fonte Geist, sidebar funcional com filtros por URL, topbar, KPIs, panorama de preços (faixa típica x preço atual), distribuição em donut, tabela desktop / cartões mobile, busca por rota/cidade, detalhe reorganizado (veredito, estatísticas, gráfico, contexto, metodologia). API de resumo ganhou `lowerBandCents`/`upperBandCents`.
 - [x] **14. Redesign no sistema "Ink" do portfólio + tema claro/escuro** — paleta papel/tinta/dourado, Archivo variável + Martian Mono, cantos retos, rótulos em mono, réguas finas, hero tipográfico com rail de metodologia, indicadores em faixa, panorama como ledger, distribuição em barra segmentada, tabela editorial e cartões; botão de tema com `CircleHalf`, `data-theme`, persistência em `localStorage`, preferência do sistema por padrão e revelação circular via View Transitions; gráfico e marcações adaptados aos dois temas.
+- [x] **15. Adaptação à planilha real do piloto** — `data/precos-ficticios.csv` versionado (1008 cotações, 6 rotas, 4 companhias, 90 datas); modelo migrado para `routes` + `airlines` + `price_observations` (voo como atributo da oferta, chave natural única por rota+data+voo+companhia); seed Flyway gerado por `scripts/generate-seed-sql.mjs`; série do radar passou a ser o menor preço de cada dia por rota e o preço atual é a menor oferta da coleta mais recente; API migrada de `/api/trips` para `/api/routes` (com ofertas da última coleta e `offersCount`); detalhe ganhou "Ofertas da última coleta" (companhia mais barata); front, testes, docs e ADR 0004 atualizados.
 
 ## Rastreabilidade com o desafio
 
 | Pedido do desafio | Onde está |
 | --- | --- |
-| guardar histórico de preços de rotas | `price_observations` + `POST /api/trips/{id}/observations` + seed |
-| mostrar se o preço atual está abaixo/acima do normal | `PriceRadarAnalyzer` + `GET /api/trips` + painel |
+| guardar histórico de preços de rotas | `price_observations` + `POST /api/routes/{id}/observations` + seed da planilha |
+| mostrar se o preço atual está abaixo/acima do normal | `PriceRadarAnalyzer` + `GET /api/routes` + painel |
 | banco de dados | PostgreSQL + Flyway |
 | interface visual simples | SPA React (painel + detalhe) |
 | dados fornecidos para o piloto | base sintética marcada e documentada (dados reais não estavam disponíveis) |
@@ -39,7 +40,7 @@ Execução native (eu mesmo implemento nesta sessão), em ciclos TDD com commits
 
 ## Verificação executada
 
-- `backend`: `mvnw.cmd test` → 30 testes, 0 falhas.
-- `frontend`: `pnpm test` → 50 testes, 0 falhas; `pnpm lint` → sem avisos; `pnpm build` → build OK com code splitting.
-- E2E: `pnpm e2e` → 9 testes, 0 falhas, contra PostgreSQL (compose), back-end Spring Boot e Vite reais.
+- `backend`: `mvnw.cmd test` → 31 testes, 0 falhas.
+- `frontend`: `pnpm test` → 47 testes, 0 falhas; `pnpm lint` → sem avisos; `pnpm build` → build OK com code splitting.
+- E2E: `pnpm e2e` → 9 testes, 0 falhas, contra PostgreSQL (compose), back-end Spring Boot e Vite reais com o seed real da planilha.
 - Visual: screenshots do dashboard escuro e do detalhe em 390, 1024, 1440 e 1920 px revisados, sem erros de console; `scrollWidth` sem overflow horizontal em 768, 1024, 1536 e 1920 px.

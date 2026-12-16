@@ -1,11 +1,11 @@
 package br.com.passhub.radar.domain.model;
 
-import java.time.Instant;
+import java.time.LocalDate;
 
 public record RadarStatistics(
 		int sampleSize,
-		Instant periodStart,
-		Instant periodEnd,
+		LocalDate periodStart,
+		LocalDate periodEnd,
 		long typicalPriceCents,
 		long lowerBandCents,
 		long upperBandCents,

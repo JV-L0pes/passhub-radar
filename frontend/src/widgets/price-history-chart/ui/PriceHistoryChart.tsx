@@ -10,9 +10,15 @@ import {
   YAxis,
 } from 'recharts'
 import { cn } from 'cn'
-import { classificationTone } from '@/entities/trip/lib/classification'
-import type { Classification, PricePoint, RadarStatistics } from '@/entities/trip/model/types'
-import { formatBRL, formatBRLCompact, formatChartDate } from '@/shared/lib/format'
+import { classificationTone } from '@/entities/route/lib/classification'
+import type { Classification, DailyPrice, RadarStatistics } from '@/entities/route/model/types'
+import {
+  formatBRL,
+  formatBRLCompact,
+  formatDate,
+  formatDayMonth,
+  parseCalendarDate,
+} from '@/shared/lib/format'
 import { useTheme, type Theme } from '@/shared/lib/theme'
 import {
   ChartContainer,
@@ -81,7 +87,7 @@ function SquareMarker({ cx, cy, fill, stroke }: SquareMarkerProps) {
 }
 
 interface PriceHistoryChartProps {
-  history: PricePoint[]
+  history: DailyPrice[]
   statistics: RadarStatistics | null
   classification: Classification
   windowDays: number
@@ -98,9 +104,10 @@ export function PriceHistoryChart({
   const theme = useTheme()
   const palette = PALETTES[theme]
   const gradientId = useId().replace(/:/g, '')
-  const data = history.map((point) => ({
-    timestamp: new Date(point.observedAt).getTime(),
-    price: point.priceCents / 100,
+  const data = history.map((day) => ({
+    timestamp: parseCalendarDate(day.date)?.getTime() ?? 0,
+    date: day.date,
+    price: day.priceCents / 100,
   }))
   const latest = data[data.length - 1]
   const tone = classificationTone(classification)
@@ -120,7 +127,7 @@ export function PriceHistoryChart({
   const yDomain: [number, number] = [Math.floor(min - padding), Math.ceil(max + padding)]
 
   const chartConfig = {
-    price: { label: 'Preço cobrado', color: palette.ink },
+    price: { label: 'Menor preço do dia', color: palette.ink },
   } satisfies ChartConfig
 
   return (
@@ -134,7 +141,7 @@ export function PriceHistoryChart({
             Histórico de preços
           </h2>
           <p className="mt-2 text-sm text-ash">
-            Coletas diárias dos últimos {windowDays} dias de cotações desta viagem.
+            Menor preço de cada dia nos últimos {windowDays} dias de cotações desta rota.
           </p>
         </div>
         <ul
@@ -143,7 +150,7 @@ export function PriceHistoryChart({
         >
           <li className="inline-flex items-center gap-2">
             <span className="h-px w-4 bg-ink" aria-hidden="true" />
-            Preço cobrado
+            Menor preço do dia
           </li>
           {bandLow != null && bandHigh != null && (
             <li className="inline-flex items-center gap-2">
@@ -187,7 +194,9 @@ export function PriceHistoryChart({
               type="number"
               scale="time"
               domain={['dataMin', 'dataMax']}
-              tickFormatter={(value) => formatChartDate(new Date(Number(value)).toISOString())}
+              tickFormatter={(value) =>
+                formatDayMonth(new Date(Number(value)).toISOString().slice(0, 10))
+              }
               tickLine={false}
               axisLine={false}
               tickMargin={10}
@@ -229,16 +238,8 @@ export function PriceHistoryChart({
                   indicator="line"
                   className="border border-ink bg-background text-foreground shadow-none"
                   labelFormatter={(_, payload) => {
-                    const timestamp = payload?.[0]?.payload?.timestamp
-                    if (!timestamp) {
-                      return ''
-                    }
-                    return new Intl.DateTimeFormat('pt-BR', {
-                      day: '2-digit',
-                      month: 'long',
-                      year: 'numeric',
-                      timeZone: 'America/Sao_Paulo',
-                    }).format(new Date(Number(timestamp)))
+                    const date = payload?.[0]?.payload?.date
+                    return typeof date === 'string' ? formatDate(date) : ''
                   }}
                   formatter={(value) => (
                     <span className="font-mono text-[11px] font-medium text-foreground">
@@ -274,8 +275,8 @@ export function PriceHistoryChart({
         </ChartContainer>
         <figcaption className="sr-only">
           {statistics
-            ? `Histórico de preços dos últimos ${windowDays} dias: ${history.length} cotações, preço típico de ${formatBRL(statistics.typicalPriceCents)}, faixa típica de ${formatBRL(statistics.lowerBandCents)} a ${formatBRL(statistics.upperBandCents)} e preço atual de ${formatBRL(history[history.length - 1]?.priceCents ?? 0)}.`
-            : `Histórico de preços dos últimos ${windowDays} dias: ${history.length} cotações registradas. Ainda não há cotações suficientes para calcular a faixa típica.`}
+            ? `Histórico de preços dos últimos ${windowDays} dias: ${history.length} dias, preço típico de ${formatBRL(statistics.typicalPriceCents)}, faixa típica de ${formatBRL(statistics.lowerBandCents)} a ${formatBRL(statistics.upperBandCents)} e menor preço atual de ${formatBRL(history[history.length - 1]?.priceCents ?? 0)}.`
+            : `Histórico de preços dos últimos ${windowDays} dias: ${history.length} dias registrados. Ainda não há dias suficientes para calcular a faixa típica.`}
         </figcaption>
       </figure>
     </section>

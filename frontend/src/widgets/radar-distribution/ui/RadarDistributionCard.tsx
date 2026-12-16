@@ -1,6 +1,6 @@
 import { cn } from 'cn'
-import { classificationLabel } from '@/entities/trip/lib/classification'
-import type { Classification, TripSummary } from '@/entities/trip/model/types'
+import { classificationLabel } from '@/entities/route/lib/classification'
+import type { Classification, RouteRadarSummary } from '@/entities/route/model/types'
 
 const ORDER: Classification[] = ['GOOD_PRICE', 'NORMAL', 'ABOVE_NORMAL', 'INSUFFICIENT_DATA']
 
@@ -15,24 +15,24 @@ const NOTES: Record<Classification, string> = {
   GOOD_PRICE: 'Até o P25 do histórico',
   NORMAL: 'Entre P25 e P75',
   ABOVE_NORMAL: 'Acima do P75',
-  INSUFFICIENT_DATA: 'Menos de 14 cotações',
+  INSUFFICIENT_DATA: 'Menos de 14 dias',
 }
 
 interface RadarDistributionCardProps {
-  trips: TripSummary[]
+  routes: RouteRadarSummary[]
   className?: string
 }
 
-export function RadarDistributionCard({ trips, className }: RadarDistributionCardProps) {
-  const total = trips.length
+export function RadarDistributionCard({ routes, className }: RadarDistributionCardProps) {
+  const total = routes.length
   const counts: Record<Classification, number> = {
     GOOD_PRICE: 0,
     NORMAL: 0,
     ABOVE_NORMAL: 0,
     INSUFFICIENT_DATA: 0,
   }
-  for (const trip of trips) {
-    counts[trip.classification] += 1
+  for (const route of routes) {
+    counts[route.classification] += 1
   }
 
   return (
@@ -51,7 +51,7 @@ export function RadarDistributionCard({ trips, className }: RadarDistributionCar
           </h2>
         </div>
         <p className="max-w-[36ch] text-sm leading-relaxed text-ash">
-          Como as {total} {total === 1 ? 'viagem monitorada se divide' : 'viagens monitoradas se dividem'} hoje
+          Como as {total} {total === 1 ? 'rota monitorada se divide' : 'rotas monitoradas se dividem'} hoje
           entre os quatro resultados possíveis.
         </p>
       </div>
@@ -59,7 +59,7 @@ export function RadarDistributionCard({ trips, className }: RadarDistributionCar
       <div
         className="mt-8 flex h-2.5 w-full gap-0.5"
         role="img"
-        aria-label="Distribuição das viagens monitoradas por resultado do radar"
+        aria-label="Distribuição das rotas monitoradas por resultado do radar"
       >
         {ORDER.filter((classification) => counts[classification] > 0).map((classification) => (
           <div

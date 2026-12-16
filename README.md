@@ -1,8 +1,8 @@
 # PassHub — Radar de Preços
 
-Protótipo de um mini sistema que guarda o histórico de preços de passagens de algumas rotas e mostra, de forma clara, se o preço atual de uma viagem está abaixo ou acima do normal.
+Protótipo de um mini sistema que guarda o histórico de preços de passagens de várias rotas e mostra, de forma clara, se o menor preço atual de cada rota está abaixo ou acima do normal.
 
-> **Sobre os dados do piloto:** o desafio cita dados fornecidos para o piloto, mas eles não estavam disponíveis neste repositório. Por isso o protótipo usa uma base **sintética**, gerada na migration de seed, com rotas e preços plausíveis em reais. O modelo e as regras foram feitos para receber dados reais sem precisar mudar a estrutura.
+> **Dados do piloto:** a base é a planilha fornecida no desafio, salva em [`data/precos-ficticios.csv`](data/precos-ficticios.csv): **1008 cotações**, **6 rotas**, **4 companhias** e **90 datas de coleta** (15/09/2026 a 13/12/2026). A coluna `data` é a data da coleta da cotação — não é a data de ida da viagem. O número do voo identifica a oferta daquele dia e não se repete de forma estável entre datas. O CSV é carregado no PostgreSQL pela migration `V2__seed_pilot_data.sql`, gerada por [`scripts/generate-seed-sql.mjs`](scripts/generate-seed-sql.mjs).
 
 ## 1. Quem usa o radar
 
@@ -10,9 +10,9 @@ O usuário final é o **viajante que quer economizar**: alguém que pesquisa pas
 
 Em menos de cinco segundos olhando a tela, essa pessoa quer saber:
 
-- **Esse preço está caro ou barato agora?** — a resposta principal, com um rótulo simples e visível.
-- **Quanto custa hoje?** — o preço atual, em reais.
-- **Qual é o preço normal dessa viagem?** — para comparar com o valor que está vendo.
+- **O preço está caro ou barato agora?** — a resposta principal, com um rótulo simples e visível.
+- **Quanto custa hoje e qual é a melhor oferta?** — o menor preço da coleta mais recente e a companhia/voo dessa oferta.
+- **Qual é o preço normal dessa rota?** — para comparar com o valor que está vendo.
 - **Quanto eu economizo (ou pago a mais) em relação ao normal?** — a diferença em reais e em porcentagem.
 - **Esse número é confiável?** — se existe histórico suficiente para afirmar algo.
 
@@ -20,22 +20,23 @@ O que ele **não** quer: precisar interpretar média, desvio padrão ou entender
 
 ## 2. O que é um "bom preço"
 
-Para o radar, "bom preço" não é um valor absoluto (R$ 300 é bom? depende da rota e da data), e sim a **posição do preço atual dentro do histórico da mesma viagem**.
+Para o radar, "bom preço" não é um valor absoluto (R$ 300 é bom? depende da rota), e sim a **posição do menor preço atual dentro do histórico da mesma rota**.
 
-- **Viagem** = rota (origem → destino) + data de ida. É isso que o viajante está comparando.
-- **Referência** = cotações dessa mesma viagem nos **últimos 90 dias** anteriores à cotação atual, com no mínimo **14 cotações**. Sem isso, o radar responde "histórico insuficiente" em vez de arriscar um palpite.
-- **Medida** = mediana (o "preço típico") e quartis (P25 e P75), que dividem o histórico em quatro partes iguais. Usamos mediana e quartis em vez da média porque a média é puxada por valores extremos (uma passagem de R$ 5.000 fora da curva distorce tudo). A mediana mostra o que a viagem costuma custar de verdade.
+- **Série histórica** = para cada rota, o **menor preço de cada dia** (a oferta mais barata entre as disponíveis naquela coleta). É o valor que um viajante disposto a escolher a melhor oferta da rota pagaria naquele dia.
+- **Preço atual** = a oferta mais barata da coleta mais recente da rota.
+- **Referência** = os menores preços diários dos **90 dias anteriores** à coleta mais recente, com no mínimo **14 dias** de histórico. Sem isso, o radar responde "histórico insuficiente" em vez de arriscar um palpite.
+- **Medida** = mediana (o "preço típico") e quartis (P25 e P75). Usamos mediana e quartis em vez da média porque a média é puxada por valores extremos.
 
 Com isso, a classificação fica:
 
 | Rótulo | Regra | O que significa |
 | --- | --- | --- |
-| **Bom preço** | preço atual ≤ P25 | está no quartil mais barato do histórico recente; é mais barato do que cerca de 75% das cotações do período |
-| **Preço normal** | P25 < preço atual ≤ P75 | está dentro da faixa típica da viagem |
-| **Acima do normal** | preço atual > P75 | está no quartil mais caro; a viagem já esteve mais barata recentemente |
-| **Histórico insuficiente** | menos de 14 cotações anteriores | ainda não há base confiável para dizer se está caro ou barato |
+| **Bom preço** | menor preço atual ≤ P25 | está no quartil mais barato do histórico recente; é mais barato do que cerca de 75% dos dias do período |
+| **Preço normal** | P25 < menor preço atual ≤ P75 | está dentro da faixa típica da rota |
+| **Acima do normal** | menor preço atual > P75 | está no quartil mais caro; a rota já esteve mais barata recentemente |
+| **Histórico insuficiente** | menos de 14 dias de histórico anterior | ainda não há base confiável para dizer se está caro ou barato |
 
-O rótulo nunca aparece sozinho: ele vem acompanhado da explicação, por exemplo, *"R$ 329 está 22% abaixo do preço típico de R$ 420 e abaixo da faixa típica (R$ 398 – R$ 510)"*. Assim o viajante entende o "porquê" sem precisar de estatística.
+O rótulo nunca aparece sozinho: ele vem acompanhado da explicação, por exemplo, *"R$ 791,81 está 12,2% acima do preço típico de R$ 706,00 e acima da faixa típica (R$ 655,69 – R$ 744,50)"*. Assim o viajante entende o "porquê" sem precisar de estatística.
 
 ## 3. O que pode dar errado se o radar errar
 
@@ -43,44 +44,44 @@ O erro mais grave é dizer **"bom preço" quando a passagem está cara**. O viaj
 
 Por isso o protótipo toma alguns cuidados:
 
-- **Não classifica sem amostra mínima.** Com menos de 14 cotações anteriores, mostra "histórico insuficiente". Um falso "bom preço" é pior do que admitir que ainda não sabe.
-- **Compara a mesma viagem.** Rota + data de ida, nunca uma rota parecida ou outra época do ano.
+- **Não classifica sem amostra mínima.** Com menos de 14 dias de histórico, mostra "histórico insuficiente".
+- **Compara a mesma rota e a mesma série.** Menor preço diário contra menor preço diário, nunca ofertas de produtos diferentes.
 - **Usa medida robusta.** Mediana e quartis não são arrastados por um preço fora da curva.
-- **Mostra a base do cálculo.** Preço típico, faixa típica, mínimo, máximo, quantidade de cotações e período ficam visíveis.
+- **Mostra a base do cálculo.** Preço típico, faixa típica, mínimo, máximo, dias usados e período ficam visíveis.
 - **Não promete o futuro.** O radar diz como o preço de hoje se compara ao histórico; não afirma que o preço vai cair nem manda "compre agora".
 - **Evita erro de arredondamento.** Preços são guardados em centavos (inteiro), não em ponto flutuante.
 
 ## 4. Que dados guardar (o que é fixo e o que muda)
 
-Olhando para os dados que passam pelo radar, há três grupos:
+Olhando para a planilha, há três grupos:
 
-- **Fixo:** a rota (origem, destino, códigos IATA e nomes das cidades). Não muda a cada consulta.
-- **Muda devagar:** a data de ida da viagem monitorada. Uma rota tem várias viagens (datas diferentes).
-- **Muda o tempo todo:** o preço e o momento em que ele foi coletado, além da fonte da coleta.
+- **Fixo:** a rota (origem, destino e cidades) e a companhia aérea.
+- **Muda por oferta:** o número do voo, a data da coleta e o preço.
+- **Não vira entidade própria:** o número do voo aparece em 988 valores para 1008 linhas (quase sempre uma única vez), então não é uma série estável de um mesmo voo ao longo do tempo — é um atributo da oferta naquele dia.
 
 Isso vira três tabelas:
 
 | Tabela | O que guarda | Campos principais |
 | --- | --- | --- |
 | `routes` | a rota fixa | `id`, `origin_iata`, `origin_city`, `destination_iata`, `destination_city`, `created_at` |
-| `trips` | uma viagem monitorada (rota + data de ida) | `id`, `route_id`, `departure_date`, `created_at` — único por `(route_id, departure_date)` |
-| `price_observations` | cada cotação de preço ao longo do tempo | `id`, `trip_id`, `price_cents`, `currency`, `observed_at`, `source` |
+| `airlines` | a companhia aérea | `id`, `name`, `created_at` — único por `name` |
+| `price_observations` | cada oferta coletada | `id`, `route_id`, `airline_id`, `flight_number`, `observed_date`, `price_cents`, `currency`, `source` |
 
-Relação: uma rota tem várias viagens; uma viagem tem várias cotações. A consulta do radar é sempre "pegue as cotações desta viagem, ordenadas por data, e analise o histórico recente" — por isso o índice em `(trip_id, observed_at)`.
+Relação: uma rota tem várias cotações; uma companhia pode aparecer em várias cotações. A chave natural de uma cotação é `(route_id, observed_date, flight_number, airline_id)` — o CSV não tem duplicatas nessa combinação, e essa restrição é garantida no banco. A consulta do radar agrupa as cotações da rota por `observed_date`, pega o menor preço de cada dia e analisa os últimos 90 dias — por isso o índice em `(route_id, observed_date DESC, price_cents)`.
 
 Detalhes do modelo, decisões e o diagrama completo estão em [`docs/`](docs/).
 
 ## 5. O que mais ajuda o viajante (além de caro ou barato)
 
-Tudo isso é mostrado na tela de detalhe da viagem, quando o dado existe:
+Tudo isso é mostrado na tela de detalhe da rota, quando o dado existe:
 
 - **Faixa típica (P25–P75), mínimo e máximo** do período, para dar noção de quanto o preço costuma oscilar.
-- **Posição no histórico:** "mais barato do que X% das cotações dos últimos 90 dias".
-- **Tendência dos últimos 7 dias:** o preço está subindo, caindo ou estável.
-- **Antecedência da viagem em dias** e **dia da semana da ida**, que ajudam a contextualizar a compra.
-- **Transparência:** quantidade de cotações usadas, janela de análise e data da última atualização.
+- **Posição no histórico:** "mais barato do que X% dos dias".
+- **Tendência dos últimos 7 dias:** o menor preço está subindo, caindo ou estável.
+- **Ofertas da última coleta:** comparação entre as ofertas disponíveis na data mais recente (companhia, voo, preço e diferença em relação ao menor preço), destacando a **companhia mais barata** da rota naquele dia.
+- **Transparência:** dias usados, janela de análise e data da última coleta.
 
-Ficam fora do escopo do protótipo (e anotados como próximos passos): aeroportos próximos, ida e volta, bagagem, comparação entre companhias, alertas de preço, login e coleta automática de dados reais.
+Ficam fora do escopo do protótipo (e anotados como próximos passos): alertas de preço, cadastro de novas rotas pela interface, coleta automática de dados reais, ida e volta, bagagem e login.
 
 ## 6. Como rodar o protótipo
 
@@ -97,13 +98,15 @@ cd backend && ./mvnw spring-boot:run          # no Windows: .\mvnw.cmd spring-bo
 cd frontend && pnpm install && pnpm dev
 ```
 
-O Flyway cria o schema e a base sintética do piloto na primeira subida do back-end. Portas/configurações podem ser trocadas por variáveis de ambiente: `SERVER_PORT`, `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` no back; `VITE_API_PROXY_TARGET` no front.
+O Flyway cria o schema e carrega a planilha do piloto na primeira subida do back-end. Se você já tinha um volume antigo do protótipo (seed sintético anterior), recrie o volume com `docker compose down -v && docker compose up -d`. Portas/configurações podem ser trocadas por variáveis de ambiente: `SERVER_PORT`, `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` no back; `VITE_API_PROXY_TARGET` no front.
+
+Para regerar a migration de seed a partir do CSV: `node scripts/generate-seed-sql.mjs`.
 
 Testes:
 
 ```bash
-cd backend && ./mvnw test                      # 30 testes: domínio + integração HTTP→PostgreSQL (Testcontainers)
-cd frontend && pnpm test                       # 50 testes de unidade/componentes (Vitest + Testing Library + MSW)
+cd backend && ./mvnw test                      # 31 testes: domínio + integração HTTP→PostgreSQL (Testcontainers)
+cd frontend && pnpm test                       # 47 testes de unidade/componentes (Vitest + Testing Library + MSW)
 cd frontend && pnpm e2e                        # 9 testes E2E (Playwright) com back + front + banco reais
 ```
 
@@ -116,9 +119,11 @@ backend/    API REST em Spring Boot (monolito modular, DDD no contexto "radar")
 frontend/   SPA em React + Vite + TypeScript + Tailwind + shadcn/ui (Feature-Sliced Design),
             dashboard editorial no sistema "Ink" (Archivo + Martian Mono, papel/tinta/dourado),
             com tema claro e escuro, KPIs, panorama de preços, distribuição, tabela/cartões
+data/       planilha do piloto: precos-ficticios.csv
+scripts/    gerador da migration de seed a partir do CSV
 docs/       documentação institucional e de protótipo
 ```
 
-- [`docs/institucional/`](docs/institucional/) — contexto da PassHub, problema do viajante, definição de bom preço, impacto e pesquisas (Google Flights, Skyscanner e por que o preço varia).
+- [`docs/institucional/`](docs/institucional/) — contexto da PassHub, problema do viajante, definição de bom preço, impacto, pesquisas e análise da planilha.
 - [`docs/prototipo/`](docs/prototipo/) — arquitetura, modelo de dados, regras do radar, API, estratégia de testes e plano de implementação.
-- [`docs/adr/`](docs/adr/) — decisões de arquitetura registradas (monolito modular + FSD, PostgreSQL/Flyway/JDBC, regra de bom preço por quartis).
+- [`docs/adr/`](docs/adr/) — decisões de arquitetura registradas.

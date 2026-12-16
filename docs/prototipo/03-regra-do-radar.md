@@ -1,51 +1,50 @@
 # Regra do radar
 
-Implementada em `PriceRadarAnalyzer` (domínio puro, sem Spring/SQL). Recebe a lista de cotações de **uma viagem** e devolve a análise.
+Implementada em `PriceRadarAnalyzer` (domínio puro, sem Spring/SQL). Recebe todas as ofertas coletadas de **uma rota** e devolve a análise.
+
+## Da planilha à série histórica
+
+Cada linha da planilha é uma oferta: `(data da coleta, companhia, número do voo, preço)`. Em um mesmo dia uma rota tem de 1 a 3 ofertas de voos/companhias diferentes.
+
+- **Série histórica** = para cada data, o **menor preço do dia** na rota ("daily best").
+- **Oferta atual** = a oferta mais barata da data mais recente; empate resolvido por companhia e depois número do voo.
+- **Ofertas da última coleta** = todas as ofertas da data mais recente, ordenadas por preço.
 
 ## Entradas
 
-- todas as cotações da viagem (`price_cents`, `observed_at`), em qualquer ordem; o analisador ordena por `observed_at` (empate: ordem de entrada);
+- todas as ofertas da rota (`observedDate`, `airline`, `flightNumber`, `priceCents`), em qualquer ordem;
 - constantes: `WINDOW_DAYS = 90`, `MIN_SAMPLES = 14`, `TREND_WINDOW_DAYS = 7`, `TREND_STABLE_THRESHOLD_PERCENT = 1.0`.
 
 ## Passo a passo
 
-1. **Cotação atual** = a cotação mais recente (`current`).
-2. **Janela** = `[current.observedAt - 90 dias, current.observedAt)`.
-3. **Histórico de referência (baseline)** = cotações anteriores à atual dentro da janela. A cotação atual **não** entra na própria referência.
-4. **Amostra insuficiente:** se a baseline tiver **menos de 14 cotações**, a classificação é `INSUFFICIENT_DATA` e as estatísticas ficam nulas. O histórico disponível continua sendo exibido.
-5. Com baseline suficiente, ordenar os preços e calcular:
-   - **P25, P50 (mediana) e P75** por interpolação linear entre ranks (método R-7, o mesmo de `numpy.percentile`/planilhas): `rank = p * (n - 1)`; interpola entre `⌊rank⌋` e `⌈rank⌉`; arredonda para o centavo mais próximo.
-   - **mínimo**, **máximo** e **média** dos preços da baseline.
-6. **Classificação** (comparando centavos inteiros com os percentis já arredondados):
-   - `current ≤ P25` → **`GOOD_PRICE`** (bom preço / abaixo do normal);
-   - `P25 < current ≤ P75` → **`NORMAL`** (preço normal);
-   - `current > P75` → **`ABOVE_NORMAL`** (acima do normal).
-7. **Indicadores**:
-   - `variationFromTypicalPercent` = `(current - P50) / P50 × 100`, arredondado em 1 casa decimal (HALF_UP). Negativo = abaixo do típico.
-   - `positionPercentile` = `round(quantidade de cotações da baseline ≤ current / n × 100)` — "mais barato do que X% das cotações".
-   - **Tendência de 7 dias**: referência = cotação da baseline mais recente com `observed_at ≤ current.observedAt - 7 dias`. Se não existir, `trend = UNKNOWN` e `trend7DaysPercent = null`. Senão `trend7DaysPercent = (current - referência) / referência × 100` (1 casa, HALF_UP) e:
-     - `> = 1,0%` → `UP`;
-     - `<= -1,0%` → `DOWN`;
-     - entre `-1,0%` e `1,0%` → `STABLE`.
-8. **Histórico exibido** = baseline + cotação atual, em ordem cronológica crescente.
+1. `latestDate` = maior `observedDate`; `latestOffers` = ofertas dessa data ordenadas por preço, companhia e voo; `currentOffer` = a primeira.
+2. **Baseline** = menores preços diários das datas em `[latestDate - 90 dias, latestDate)` (a data atual não entra na própria referência).
+3. **Amostra insuficiente:** se houver menos de **14 datas** na baseline, classificação `INSUFFICIENT_DATA`, estatísticas nulas; histórico disponível continua exibido.
+4. Ordenar os preços da baseline e calcular **P25, P50 (mediana) e P75** por interpolação linear (R-7): `rank = p × (n − 1)`, interpola entre `⌊rank⌋` e `⌈rank⌉`, arredonda para o centavo.
+5. **Classificação** (comparando centavos inteiros com os percentis arredondados):
+   - `current ≤ P25` → `GOOD_PRICE` (bom preço / abaixo do normal);
+   - `P25 < current ≤ P75` → `NORMAL`;
+   - `current > P75` → `ABOVE_NORMAL` (acima do normal).
+6. **Indicadores**:
+   - `variationFromTypicalPercent` = `(current − P50) / P50 × 100`, 1 casa decimal (HALF_UP). Negativo = abaixo do típico.
+   - `positionPercentile` = `round(dias da baseline com preço ≤ current / n × 100)`.
+   - **Tendência de 7 dias**: referência = menor preço diário da baseline na data mais recente com `data ≤ latestDate − 7 dias`. Variação em % (1 casa, HALF_UP): `≥ 1,0%` → `UP`; `≤ −1,0%` → `DOWN`; entre → `STABLE`; sem referência → `UNKNOWN`.
+7. **Histórico exibido** = baseline + data atual, em ordem cronológica (um ponto por dia).
 
-## Contexto da viagem (camada de aplicação)
+## Por que mínimo diário e não todas as ofertas
 
-- `daysUntilDeparture` = `departureDate - hoje` em dias, com `Clock` injetável (testes usam relógio fixo).
-- `departureWeekday` = dia da semana da data de ida (`MONDAY`…`SUNDAY`).
+- Compara produto com produto: o menor preço de hoje contra o menor preço que a rota oferecia nos dias anteriores. Se comparássemos a oferta de hoje com todas as ofertas históricas (inclusive as caras), o rótulo "bom preço" ficaria mais fácil e menos conservador.
+- Usar mediana e quartis evita que um pico atípico distorça o "normal".
+- O resultado é conservador: só ~25% dos dias históricos ficam abaixo do P25.
 
-## Por que quartis e não média ± desvio padrão
+## Ofertas da última coleta (bônus)
 
-- Um único preço fora da curva (remarcação, feriado, erro de coleta) move a média e infla o desvio; mediana e quartis quase não mudam.
-- O rótulo fica fácil de explicar: "está no quartil mais barato dos últimos 90 dias".
-- É conservador por construção: só 25% das cotações históricas caem abaixo do P25; o rótulo "bom preço" não é banalizado.
+Além da classificação, o detalhe mostra todas as ofertas da data mais recente com preço e diferença percentual em relação à mais barata — respondendo "qual é a companhia mais barata agora nessa rota?".
 
 ## Casos de borda cobertos por teste
 
-- zero cotações (não acontece na API; viagem sem histórico não é listada) e uma única cotação → histórico insuficiente;
-- exatamente 13 cotações na baseline → insuficiente; 14 → já classifica;
-- cotação atual exatamente igual ao P25 → `GOOD_PRICE`; igual ao P75 → `NORMAL`; um centavo acima do P75 → `ABOVE_NORMAL`;
-- cotação fora da janela de 90 dias é ignorada;
-- cotações fora de ordem na entrada são ordenadas;
-- baseline com valores repetidos;
-- tendência sem 7 dias de histórico → `UNKNOWN`; com exatamente 1% de variação → `UP`.
+- uma única data → histórico insuficiente; 13 datas → insuficiente; 14 datas → já classifica;
+- ofertas caras no mesmo dia não alteram o mínimo diário; várias ofertas no dia atual → vale a mais barata; empate resolvido por companhia/voo;
+- ofertas/dias fora da janela de 90 dias ignorados (dia exatamente 90 dias antes incluído);
+- atual exatamente no P25 → bom preço; exatamente no P75 → normal; um centavo acima → acima do normal;
+- variação arredondada em 1 casa; baseline constante; entradas fora de ordem; histórico sempre cronológico.
