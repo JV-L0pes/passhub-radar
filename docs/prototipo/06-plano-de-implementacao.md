@@ -1,26 +1,26 @@
 # Plano de implementação
 
-Execução native (eu mesmo implemento nesta sessão), em ciclos TDD com commits pequenos.
+Execução native (eu mesmo implemento nesta sessão), em ciclos TDD com commits pequenos. Todas as tarefas abaixo foram concluídas e verificadas.
 
 ## Tarefas
 
-1. **Fundação do repositório** — README, `.gitignore`, docs, repo público `JV-L0pes/passhub-radar`. ✅
-2. **Esqueleto do back-end** — projeto Spring Boot 4.2.0 (Java 21, Maven wrapper), `docker-compose.yml` com PostgreSQL 18 na porta 5433, `application.yml`.
-   - Teste: contexto sobe com Testcontainers.
-3. **Domínio do radar (TDD)** — `PriceRadarAnalyzer` e tipos de domínio.
-   - Testes: `PriceRadarAnalyzerTest` cobrindo os casos de borda listados em `03-regra-do-radar.md`.
-4. **Schema e seed (Flyway)** — `V1__create_schema.sql`, `V2__seed_pilot_data.sql`.
-   - Teste de integração: migrations aplicam e seed contém os quatro status.
-5. **Persistência (JDBC)** — `JdbcTripRepository`, `JdbcPriceObservationRepository`.
-   - Cobertos pelos testes HTTP de integração.
-6. **Aplicação** — `RadarQueryService`, `ObservationService`, `TripRadar` e exceção de viagem inexistente.
-7. **API REST (TDD)** — `RadarController`, DTOs, `ApiExceptionHandler`.
-   - Testes de integração: `TripRadarApiIT`, `ObservationApiIT` (HTTP real → PostgreSQL real).
-8. **Front-end: scaffold e fundação** — Vite + React + TS + Tailwind + shadcn/ui, aliases FSD, proxy `/api`, Vitest + Playwright.
-9. **Front-end: entidade e utilitários (TDD)** — tipos, cliente HTTP, formatação, rótulos de status, `StatusBadge`.
-10. **Front-end: páginas e widgets** — painel (`/`) e detalhe (`/viagens/:tripId`), cartões, gráfico de histórico, estados de loading/erro/vazio, responsivo.
-11. **E2E Playwright** — fluxos principais contra o stack completo.
-12. **Verificação final e documentação** — rodar todas as suítes, build de produção, subir o stack, conferir visualmente, atualizar README e push.
+- [x] **1. Fundação do repositório** — README, `.gitignore`, docs, repo público `JV-L0pes/passhub-radar`.
+- [x] **2. Esqueleto do back-end** — Spring Boot 4.2.0 (Java 21, Maven wrapper), `docker-compose.yml` com PostgreSQL 18 na porta 5439, `application.yml`.
+  - Teste: contexto sobe com Testcontainers (`RadarApplicationTests`).
+- [x] **3. Domínio do radar (TDD)** — `PriceRadarAnalyzer` e tipos de domínio.
+  - Testes: `PriceRadarAnalyzerTest` com 18 casos cobrindo os casos de borda de `03-regra-do-radar.md`.
+- [x] **4. Schema e seed (Flyway)** — `V1__create_schema.sql`, `V2__seed_pilot_data.sql`.
+  - Verificação: seed com 6 viagens cobrindo os quatro status (`TripRadarApiTest`).
+- [x] **5. Persistência (JDBC)** — `JdbcTripRepository`, `JdbcPriceObservationRepository`.
+  - Cobertos pelos testes HTTP de integração.
+- [x] **6. Aplicação** — `RadarQueryService`, `ObservationService`, `TripRadar` e `TripNotFoundException`.
+- [x] **7. API REST (TDD)** — `RadarController`, DTOs, `ApiExceptionHandler` com Problem Details.
+  - Testes de integração: `TripRadarApiTest` (5) e `ObservationApiTest` (6), HTTP real → PostgreSQL real.
+- [x] **8. Front-end: scaffold e fundação** — Vite 8 + React 19 + TS 7 + Tailwind v4 + shadcn/ui, aliases FSD, proxy `/api`, Vitest + Playwright.
+- [x] **9. Front-end: entidade e utilitários (TDD)** — tipos, cliente HTTP, formatação, rótulos de status, `TripStatusBadge`, `TripCard`.
+- [x] **10. Front-end: páginas e widgets** — painel (`/`) e detalhe (`/viagens/:tripId`), filtro por resultado, gráfico de histórico, estados de loading/erro/vazio, responsivo.
+- [x] **11. E2E Playwright** — 6 fluxos contra stack completo, incluindo mobile 390×844.
+- [x] **12. Verificação final e documentação** — suítes verdes, build de produção, screenshots revisados (390/1024/1440/1920 px), sem overflow horizontal em 768/1024/1536/1920 px, README e docs atualizados, push.
 
 ## Rastreabilidade com o desafio
 
@@ -34,3 +34,10 @@ Execução native (eu mesmo implemento nesta sessão), em ciclos TDD com commits
 | "bom preço" e impacto de errar | README + docs institucionais + amostra mínima e transparência na UI |
 | extra de segurança na compra | faixa típica, posição no histórico, tendência 7d, antecedência, dia da semana, tamanho da amostra |
 | TDD e E2E por camada | testes de domínio, integração HTTP+PostgreSQL, Vitest/Testing Library, Playwright |
+
+## Verificação executada
+
+- `backend`: `mvnw.cmd test` → 30 testes, 0 falhas.
+- `frontend`: `pnpm test` → 41 testes, 0 falhas; `pnpm lint` → sem avisos; `pnpm build` → build OK com code splitting.
+- E2E: `pnpm e2e` → 6 testes, 0 falhas, contra PostgreSQL (compose), back-end Spring Boot e Vite reais.
+- Visual: screenshots em 390, 1024, 1440 e 1920 px revisados, sem erros de console; `scrollWidth` sem overflow horizontal em 768, 1024, 1536 e 1920 px.

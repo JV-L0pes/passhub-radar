@@ -37,8 +37,15 @@ Desenvolvimento guiado por testes (TDD): cada comportamento novo nasce de um tes
   4. layout mobile (390×844) sem overflow horizontal e com resposta visível.
 - Comandos: `pnpm test`, `pnpm e2e`.
 
+## Números atuais da suíte
+
+- Back-end: **30 testes** (18 de domínio + 11 de integração HTTP/PostgreSQL + 1 de contexto/Flyway).
+- Front-end: **41 testes** em 7 arquivos (formatação, classificação, filtro, badge, cartão, painel, detalhe).
+- E2E Playwright: **6 testes** (lista, filtro, detalhe com gráfico, histórico insuficiente, viagem inexistente, mobile 390×844 sem overflow horizontal).
+- Verificação visual complementar: painel e detalhe conferidos por screenshot em 390, 1024, 1440 e 1920 px; em 768, 1536 e 1920 px o `scrollWidth` ficou igual à largura da viewport (sem rolagem horizontal).
+
 ## Qualidade contínua no repositório
 
-- `./mvnw test` e `pnpm test` precisam passar antes de cada commit.
-- `pnpm build` (typecheck + build de produção) precisa passar.
+- `./mvnw test`, `pnpm test` e `pnpm e2e` precisam passar antes de cada commit relevante.
+- `pnpm build` (typecheck + build de produção) e `pnpm lint` precisam passar sem erros; o build separa o chunk do detalhe (gráfico) por lazy loading.
 - Sem arquivos ignorados por acidente: banco é Docker/Testcontainers, dados de teste são efêmeros.

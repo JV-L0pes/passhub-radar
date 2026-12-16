@@ -87,23 +87,27 @@ Ficam fora do escopo do protótipo (e anotados como próximos passos): aeroporto
 Pré-requisitos: Docker (para o PostgreSQL), Java 21 + Maven, Node 24 + pnpm.
 
 ```bash
-# 1. Banco de dados
+# 1. Banco de dados (PostgreSQL 18 na porta host 5439)
 docker compose up -d
 
 # 2. Back-end (Spring Boot) — http://localhost:8080
-cd backend && ./mvnw spring-boot:run
+cd backend && ./mvnw spring-boot:run          # no Windows: .\mvnw.cmd spring-boot:run
 
-# 3. Front-end (Vite) — http://localhost:5173
+# 3. Front-end (Vite) — http://localhost:5173 (proxy /api → http://localhost:8080)
 cd frontend && pnpm install && pnpm dev
 ```
+
+O Flyway cria o schema e a base sintética do piloto na primeira subida do back-end. Portas/configurações podem ser trocadas por variáveis de ambiente: `SERVER_PORT`, `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` no back; `VITE_API_PROXY_TARGET` no front.
 
 Testes:
 
 ```bash
-cd backend && ./mvnw test          # domínio + integração (PostgreSQL via Testcontainers)
-cd frontend && pnpm test           # testes de unidade/componentes
-cd frontend && pnpm e2e            # Playwright contra o stack completo
+cd backend && ./mvnw test                      # 30 testes: domínio + integração HTTP→PostgreSQL (Testcontainers)
+cd frontend && pnpm test                       # 41 testes de unidade/componentes (Vitest + Testing Library + MSW)
+cd frontend && pnpm e2e                        # 6 testes E2E (Playwright) com back + front + banco reais
 ```
+
+Para o E2E, deixe o banco no ar (`docker compose up -d`) e instale o Chromium uma vez com `cd frontend && pnpm exec playwright install chromium`. O Playwright sobe o back-end de teste na porta `18080` e o Vite na `5173` (pode sobrescrever com `E2E_BACKEND_PORT` / `E2E_FRONTEND_PORT`).
 
 ## 7. Estrutura do repositório e documentação
 
@@ -113,6 +117,6 @@ frontend/   SPA em React + Vite + TypeScript + Tailwind + shadcn/ui (Feature-Sli
 docs/       documentação institucional e de protótipo
 ```
 
-- [`docs/institucional/`](docs/institucional/) — contexto da PassHub, problema do viajante, definição de bom preço, impacto e pesquisas.
-- [`docs/prototipo/`](docs/prototipo/) — arquitetura, modelo de dados, regras do radar, API e estratégia de testes.
-- [`docs/adr/`](docs/adr/) — decisões de arquitetura registradas.
+- [`docs/institucional/`](docs/institucional/) — contexto da PassHub, problema do viajante, definição de bom preço, impacto e pesquisas (Google Flights, Skyscanner e por que o preço varia).
+- [`docs/prototipo/`](docs/prototipo/) — arquitetura, modelo de dados, regras do radar, API, estratégia de testes e plano de implementação.
+- [`docs/adr/`](docs/adr/) — decisões de arquitetura registradas (monolito modular + FSD, PostgreSQL/Flyway/JDBC, regra de bom preço por quartis).

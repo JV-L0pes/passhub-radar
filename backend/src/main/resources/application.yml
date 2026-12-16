@@ -2,7 +2,7 @@ spring:
   application:
     name: passhub-radar-api
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5433/passhub_radar}
+    url: ${DB_URL:jdbc:postgresql://localhost:5439/passhub_radar}
     username: ${DB_USERNAME:passhub}
     password: ${DB_PASSWORD:passhub}
   flyway:

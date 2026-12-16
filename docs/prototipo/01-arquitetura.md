@@ -59,11 +59,11 @@ Em desenvolvimento, o Vite faz proxy de `/api` para `http://localhost:8080`, evi
 
 ## Topologia local
 
-- `docker compose up -d` sobe **apenas** o PostgreSQL 18 (porta host `5433`: a `5432` é usada pela instalação local do Windows nesta máquina).
+- `docker compose up -d` sobe **apenas** o PostgreSQL 18 na porta host `5439` (escolhida para não conflitar com o PostgreSQL local nem com outros containers da máquina).
 - Back-end: `./mvnw spring-boot:run` na porta `8080`; Flyway aplica schema + seed sintético na subida.
 - Front-end: `pnpm dev` na porta `5173`.
 - Testes de integração do back-end sobem um PostgreSQL efêmero com **Testcontainers** (`@ServiceConnection`), sem depender do compose.
-- Testes E2E de UI usam **Playwright** contra back-end + front-end reais.
+- Testes E2E de UI usam **Playwright** contra back-end + front-end reais; por padrão o Playwright sobe o back-end na porta `18080` e o Vite na `5173`, com proxy apontando para o back-end de teste (variável `VITE_API_PROXY_TARGET`).
 
 ## O que ficou fora (consciente)
 
