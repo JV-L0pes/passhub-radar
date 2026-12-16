@@ -14,6 +14,7 @@ import {
 import { ClassificationFilter } from '@/features/filter-routes/ui/ClassificationFilter'
 import { filterRoutesByQuery } from '@/features/search-routes/model/routeSearch'
 import { RouteSearchInput } from '@/features/search-routes/ui/RouteSearchInput'
+import { SimulatedAlertsPanel } from '@/features/simulate-price-alert/ui/SimulatedAlertsPanel'
 import { formatDate } from '@/shared/lib/format'
 import { useMediaQuery } from '@/shared/lib/useMediaQuery'
 import { useResource } from '@/shared/lib/useResource'
@@ -135,6 +136,7 @@ export function RadarDashboardPage() {
                 </div>
               </div>
             )}
+            <SimulatedAlertsPanel routes={resource.data} className="mt-16" />
             <RoutesPanel
               routes={resource.data}
               filter={filter}

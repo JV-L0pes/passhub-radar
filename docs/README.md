@@ -16,6 +16,11 @@ Esta pasta separa o que é **contexto institucional** (por que o projeto existe,
 - [`prototipo/04-api.md`](prototipo/04-api.md) — contrato REST, exemplos de resposta e erros.
 - [`prototipo/05-testes.md`](prototipo/05-testes.md) — estratégia de TDD e testes E2E por camada.
 - [`prototipo/06-plano-de-implementacao.md`](prototipo/06-plano-de-implementacao.md) — ordem de execução e rastreabilidade das tarefas.
+- [`prototipo/07-alerta-simulado.md`](prototipo/07-alerta-simulado.md) — regra e persistência local do alerta simulado de preço.
+
+## Decisões e aprendizados
+
+- [`../DECISOES.md`](../DECISOES.md) — prioridades, o que ficou de fora, onde a IA errou, pesquisa e conferência das consultas SQL.
 
 ## Decisões de arquitetura (ADRs)
 

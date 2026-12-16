@@ -51,6 +51,10 @@ Quando `classification = INSUFFICIENT_DATA` (menos de 14 dias de histórico ante
 
 Além da classificação, o detalhe mostra todas as ofertas da data mais recente com preço e diferença percentual em relação à mais barata — respondendo "qual é a companhia mais barata agora nessa rota?".
 
+## Alerta simulado (além do radar)
+
+O detalhe também permite simular um alerta: o viajante informa um preço-alvo (padrão P25) e vê quantos dias anteriores tiveram o menor preço diário igual ou abaixo desse alvo, a última data em que isso aconteceu e o menor preço do período; o alvo vira uma linha tracejada no gráfico. É uma simulação local (salva no navegador), sem previsão nem notificação real. A regra está detalhada em [`07-alerta-simulado.md`](07-alerta-simulado.md).
+
 ## Casos de borda cobertos por teste
 
 - uma única data → histórico insuficiente; 13 datas → insuficiente; 14 datas → já classifica;

@@ -102,9 +102,22 @@ Tudo isso é mostrado na tela de detalhe da rota, quando o dado existe:
 - **Companhias por rota:** matriz com o preço médio de cada companhia em cada rota nos 90 dias, destacando a companhia que ofereceu o menor preço com mais frequência.
 - **Quando os preços sobem:** índice semanal do menor preço diário por dia da semana da coleta (normalizado por rota, 100 = média da rota).
 - **Ofertas da última coleta:** comparação entre as ofertas disponíveis na data mais recente (companhia, voo, preço e diferença em relação ao menor preço), destacando a **companhia mais barata** da rota naquele dia.
+- **Alerta simulado:** no detalhe, o viajante define quanto quer pagar e vê o que o histórico já respondeu a esse alvo; o alvo aparece como linha tracejada no gráfico e pode ser salvo no navegador para acompanhar no painel.
 - **Transparência:** dias usados, janela de análise e data da última coleta.
 
-Ficam fora do escopo do protótipo (e anotados como próximos passos): alertas de preço, cadastro de novas rotas pela interface, coleta automática de dados reais, ida e volta, bagagem e login.
+### Alerta simulado: e se o preço chegar ao seu alvo?
+
+O radar responde se o preço está caro ou barato agora; o **alerta simulado** responde a pergunta seguinte: *o preço que eu quero pagar é realista para esta rota?* No detalhe da rota, o viajante digita um preço-alvo (o padrão é o P25, teto do bom preço, com atalhos para o preço típico e o mínimo do período) e vê na hora:
+
+- **se dispararia hoje** (preço atual igual ou abaixo do alvo);
+- **quantos dias anteriores** tiveram o menor preço diário igual ou abaixo do alvo, em número e porcentagem;
+- **a última vez** em que o preço chegou lá e **o menor preço do período**;
+- **quanto falta** em reais e porcentagem para o preço atual chegar ao alvo;
+- o alvo como **linha tracejada no gráfico** do histórico.
+
+O alerta pode ser salvo no navegador e aparece no painel com o status de cada rota ("Dispararia agora" ou "Faltam R$ X"). Por que isso ajuda quem vai viajar: o viajante deixa de esperar um preço que nunca existiu ou de comprar no susto por medo de perder uma oferta que ainda está cara — ele vê a evidência do próprio histórico (por exemplo, em GRU→GIG o teto do bom preço, R$ 655,69, apareceu em 23 dos 89 dias anteriores, 26%, última vez em 11/12/2026; hoje faltam R$ 136,12, 17,2%). E, coerente com o radar, a tela deixa claro que é uma **simulação local**: não envia notificação, não prevê o futuro e não garante que o preço vai voltar ao alvo. A regra está em [`docs/prototipo/07-alerta-simulado.md`](docs/prototipo/07-alerta-simulado.md).
+
+Ficam fora do escopo do protótipo (e anotados como próximos passos): alertas reais com envio de e-mail/push, cadastro de novas rotas pela interface, coleta automática de dados reais, ida e volta, bagagem e login.
 
 ## Como rodar o protótipo
 
@@ -150,8 +163,8 @@ Testes:
 
 ```bash
 cd backend && ./mvnw test                      # 34 testes: domínio + integração HTTP→PostgreSQL (Testcontainers) + integridade do seed
-cd frontend && pnpm test                       # 47 testes de unidade/componentes (Vitest + Testing Library + MSW)
-cd frontend && pnpm e2e                        # 9 testes E2E (Playwright) com back + front + banco reais
+cd frontend && pnpm test                       # 58 testes de unidade/componentes (Vitest + Testing Library + MSW)
+cd frontend && pnpm e2e                        # 10 testes E2E (Playwright) com back + front + banco reais
 ```
 
 Para o E2E, deixe o banco no ar (`docker compose up -d`) e instale o Chromium uma vez com `cd frontend && pnpm exec playwright install chromium`. O Playwright sobe o back-end de teste na porta `18080` e o Vite na `5173` (pode sobrescrever com `E2E_BACKEND_PORT` / `E2E_FRONTEND_PORT`).
@@ -173,7 +186,7 @@ O resultado bate com a API e com os testes: `SSA→GIG` como `BOM_PRECO` (R$ 263
 backend/    API REST em Spring Boot (monolito modular, DDD no contexto "radar")
 frontend/   SPA em React + Vite + TypeScript + Tailwind + shadcn/ui (Feature-Sliced Design),
             dashboard editorial no sistema "Ink" (Archivo + Martian Mono, papel/tinta/dourado),
-            com tema claro e escuro, KPIs, panorama de preços, distribuição, tabela/cartões
+            com tema claro e escuro, KPIs, panorama de preços, distribuição, alerta simulado e tabela/cartões
 data/       planilha do piloto: precos-ficticios.csv
 scripts/    gerador da migration de seed a partir do CSV
 sql/        consultas SQL de referência (menor preço, média, tendência e regra de bom preço)
@@ -181,5 +194,6 @@ docs/       documentação institucional e de protótipo
 ```
 
 - [`docs/institucional/`](docs/institucional/) — contexto da PassHub, problema do viajante, definição de bom preço, impacto, pesquisas e análise da planilha.
-- [`docs/prototipo/`](docs/prototipo/) — arquitetura, modelo de dados, regras do radar, API, estratégia de testes e plano de implementação.
+- [`docs/prototipo/`](docs/prototipo/) — arquitetura, modelo de dados, regras do radar, alerta simulado, API, estratégia de testes e plano de implementação.
 - [`docs/adr/`](docs/adr/) — decisões de arquitetura registradas.
+- [`DECISOES.md`](DECISOES.md) — prioridades, o que ficou de fora, onde a IA errou, o que foi pesquisado e a conferência das consultas SQL contra os dados.

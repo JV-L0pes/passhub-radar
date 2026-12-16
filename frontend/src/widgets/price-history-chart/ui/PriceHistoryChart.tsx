@@ -91,6 +91,7 @@ interface PriceHistoryChartProps {
   statistics: RadarStatistics | null
   classification: Classification
   windowDays: number
+  targetCents?: number | null
   className?: string
 }
 
@@ -99,6 +100,7 @@ export function PriceHistoryChart({
   statistics,
   classification,
   windowDays,
+  targetCents = null,
   className,
 }: PriceHistoryChartProps) {
   const theme = useTheme()
@@ -115,11 +117,13 @@ export function PriceHistoryChart({
   const bandLow = statistics ? statistics.lowerBandCents / 100 : null
   const bandHigh = statistics ? statistics.upperBandCents / 100 : null
   const typical = statistics ? statistics.typicalPriceCents / 100 : null
+  const target = targetCents != null && targetCents > 0 ? targetCents / 100 : null
 
   const bounds = [
     ...prices,
     ...(bandLow != null ? [bandLow] : []),
     ...(bandHigh != null ? [bandHigh] : []),
+    ...(target != null ? [target] : []),
   ]
   const min = Math.min(...bounds)
   const max = Math.max(...bounds)
@@ -169,6 +173,16 @@ export function PriceHistoryChart({
             />
             Preço atual
           </li>
+          {target != null && (
+            <li className="inline-flex items-center gap-2">
+              <span
+                className="w-4 border-t border-dashed"
+                style={{ borderColor: palette.gold }}
+                aria-hidden="true"
+              />
+              Alvo do alerta
+            </li>
+          )}
         </ul>
       </div>
 
@@ -231,6 +245,15 @@ export function PriceHistoryChart({
                 strokeOpacity={0.75}
               />
             )}
+            {target != null && (
+              <ReferenceLine
+                y={target}
+                stroke={palette.gold}
+                strokeDasharray="6 4"
+                strokeWidth={1.5}
+                ifOverflow="extendDomain"
+              />
+            )}
             <ChartTooltip
               cursor={{ stroke: palette.rule, strokeDasharray: '3 3' }}
               content={
@@ -277,6 +300,9 @@ export function PriceHistoryChart({
           {statistics
             ? `Histórico de preços dos últimos ${windowDays} dias: ${history.length} dias, preço típico de ${formatBRL(statistics.typicalPriceCents)}, faixa típica de ${formatBRL(statistics.lowerBandCents)} a ${formatBRL(statistics.upperBandCents)} e menor preço atual de ${formatBRL(history[history.length - 1]?.priceCents ?? 0)}.`
             : `Histórico de preços dos últimos ${windowDays} dias: ${history.length} dias registrados. Ainda não há dias suficientes para calcular a faixa típica.`}
+          {target != null
+            ? ` Alvo do alerta simulado: ${formatBRL(targetCents ?? 0)}.`
+            : ''}
         </figcaption>
       </figure>
     </section>

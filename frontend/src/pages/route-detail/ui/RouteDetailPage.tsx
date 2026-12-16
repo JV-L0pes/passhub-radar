@@ -12,6 +12,8 @@ import { fetchRouteDetail } from '@/entities/route/api/routeApi'
 import { classificationHeadline, describeDetail } from '@/entities/route/lib/classification'
 import type { RouteRadarDetail } from '@/entities/route/model/types'
 import { RouteStatusBadge } from '@/entities/route/ui/RouteStatusBadge'
+import { usePriceAlert } from '@/features/simulate-price-alert/model/usePriceAlert'
+import { AlertSimulator } from '@/features/simulate-price-alert/ui/AlertSimulator'
 import { ApiError } from '@/shared/api/http'
 import { formatBRL, formatDate } from '@/shared/lib/format'
 import { useResource } from '@/shared/lib/useResource'
@@ -59,7 +61,9 @@ export function RouteDetailPage() {
           ) : (
             <ErrorState message={resource.error.message} onRetry={resource.reload} />
           ))}
-        {resource.status === 'success' && <DetailContent detail={resource.data} />}
+        {resource.status === 'success' && (
+          <DetailContent key={resource.data.routeId} detail={resource.data} />
+        )}
       </div>
     </div>
   )
@@ -142,6 +146,7 @@ function ErrorState({ message, onRetry }: { message: string; onRetry: () => void
 
 function DetailContent({ detail }: { detail: RouteRadarDetail }) {
   const offersToday = detail.latestOffers.length
+  const priceAlert = usePriceAlert(detail)
 
   return (
     <div>
@@ -201,9 +206,23 @@ function DetailContent({ detail }: { detail: RouteRadarDetail }) {
           statistics={detail.statistics}
           classification={detail.classification}
           windowDays={detail.windowDays}
+          targetCents={priceAlert.targetCents}
         />
         <RouteContextPanel detail={detail} className="lg:border-l lg:border-rule lg:pl-8" />
       </div>
+
+      <AlertSimulator
+        detail={detail}
+        targetInput={priceAlert.targetInput}
+        targetCents={priceAlert.targetCents}
+        simulation={priceAlert.simulation}
+        savedTargetCents={priceAlert.savedAlert?.targetCents ?? null}
+        onTargetInputChange={priceAlert.setTargetInput}
+        onPreset={priceAlert.applyPreset}
+        onSave={priceAlert.save}
+        onRemove={priceAlert.remove}
+        className="mt-2 pb-10"
+      />
 
       <LatestOffers offers={detail.latestOffers} observedDate={detail.current.observedDate} />
 

@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { ALERTS_STORAGE_KEY } from '@/features/simulate-price-alert/model/savedAlerts'
 import { allRoutes, insightsFixture } from '@/test/fixtures'
 import { setMatchMedia } from '@/test/matchMedia'
 import { server } from '@/test/server'
@@ -30,6 +31,7 @@ function routesTable() {
 
 describe('RadarDashboardPage', () => {
   beforeEach(() => {
+    window.localStorage.clear()
     server.use(http.get('*/api/insights', () => HttpResponse.json(insightsFixture)))
   })
 
@@ -228,6 +230,47 @@ describe('RadarDashboardPage', () => {
 
     await user.click(screen.getByRole('button', { name: 'Ver todas' }))
     expect(within(routesTable()).getAllByRole('link')).toHaveLength(3)
+  })
+
+  it('lists saved simulated alerts and lets the person remove them', async () => {
+    window.localStorage.setItem(
+      ALERTS_STORAGE_KEY,
+      JSON.stringify([
+        { routeId: 6, targetCents: 28000 },
+        { routeId: 1, targetCents: 65000 },
+      ]),
+    )
+    server.use(http.get('*/api/routes', () => HttpResponse.json(allRoutes)))
+    const user = userEvent.setup()
+
+    renderPage()
+
+    const alerts = await screen.findByRole('region', { name: 'Alertas simulados' })
+    expect(within(alerts).getByRole('link', { name: /SSA.*GIG/ })).toHaveAttribute(
+      'href',
+      '/rotas/6',
+    )
+    expect(within(alerts).getByText('2 alertas salvos')).toBeInTheDocument()
+    expect(within(alerts).getByText('Dispararia agora')).toBeInTheDocument()
+    expect(within(alerts).getByText('R$ 280,00')).toBeInTheDocument()
+    expect(within(alerts).getByText('R$ 650,00')).toBeInTheDocument()
+    expect(within(alerts).getByText('R$ 141,81')).toBeInTheDocument()
+    expect(within(alerts).getByText('(17,9%)')).toBeInTheDocument()
+
+    await user.click(
+      within(alerts).getByRole('button', { name: 'Remover alerta de SSA para GIG' }),
+    )
+
+    expect(within(alerts).queryByRole('link', { name: /SSA.*GIG/ })).not.toBeInTheDocument()
+    expect(JSON.parse(window.localStorage.getItem(ALERTS_STORAGE_KEY) ?? '[]')).toEqual([
+      { routeId: 1, targetCents: 65000 },
+    ])
+
+    await user.click(
+      within(alerts).getByRole('button', { name: 'Remover alerta de GRU para GIG' }),
+    )
+
+    expect(screen.queryByRole('region', { name: 'Alertas simulados' })).not.toBeInTheDocument()
   })
 
   it('renders route cards instead of the table on small screens', async () => {

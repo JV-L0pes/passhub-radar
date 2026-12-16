@@ -187,6 +187,46 @@ test.describe('Radar de preços', () => {
     await expect(main.getByText(/Quartis, não média/)).toBeVisible()
   })
 
+  test('simula um alerta de preço, salva no navegador e mostra no painel', async ({ page }) => {
+    await page.goto('/rotas/6')
+    const main = page.getByRole('main')
+    const alerts = main.getByRole('region', { name: 'Alerta simulado' })
+
+    await expect(alerts.getByLabel('Preço-alvo (R$)')).toHaveValue('277,76')
+    await expect(alerts).toContainText('Dispararia hoje')
+    await expect(alerts).toContainText('O preço atual já está no seu alvo')
+    await expect(main.getByText('Alvo do alerta', { exact: true })).toBeVisible()
+
+    const target = alerts.getByLabel('Preço-alvo (R$)')
+    await target.fill('150,00')
+    await expect(alerts).toContainText('Nunca apareceu no período')
+    await expect(alerts).toContainText('O preço ainda não chegou ao seu alvo')
+    await expect(alerts).toContainText('O menor preço do período foi de R$ 192,31.')
+
+    await alerts.getByRole('button', { name: 'Salvar alerta' }).click()
+    await expect(alerts.getByRole('status')).toContainText(
+      'Alerta salvo neste navegador: R$ 150,00.',
+    )
+
+    await page.reload()
+    const reloaded = page
+      .getByRole('main')
+      .getByRole('region', { name: 'Alerta simulado' })
+    await expect(reloaded.getByLabel('Preço-alvo (R$)')).toHaveValue('150,00')
+    await expect(reloaded.getByRole('button', { name: 'Remover alerta' })).toBeVisible()
+
+    await page.goto('/')
+    const panel = page.getByRole('region', { name: 'Alertas simulados' })
+    await expect(panel).toContainText('SSA')
+    await expect(panel).toContainText('R$ 150,00')
+    await expect(panel).toContainText('R$ 263,53')
+    await expect(panel).toContainText('Faltam R$ 113,53')
+    await expect(panel).toContainText('(43,1%)')
+
+    await panel.getByRole('button', { name: 'Remover alerta de SSA para GIG' }).click()
+    await expect(page.getByRole('region', { name: 'Alertas simulados' })).toHaveCount(0)
+  })
+
   test('abre o detalhe de uma rota acima do normal com as ofertas da última coleta', async ({
     page,
   }) => {

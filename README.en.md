@@ -102,9 +102,22 @@ All of this appears on the route detail screen whenever the data exists:
 - **Airlines per route:** a matrix with each airline's average price on each route over the 90 days, highlighting the airline that offered the lowest price most often.
 - **When prices rise:** weekly index of the daily lowest price by collection weekday (normalized per route, 100 = route average).
 - **Latest collection offers:** comparison of the offers available on the most recent date (airline, flight, price and difference from the lowest price), highlighting the route's **cheapest airline** on that day.
+- **Simulated alert:** on the detail page the traveler sets how much they want to pay and sees what the history already answered for that target; the target shows as a dashed line on the chart and can be saved in the browser to follow on the dashboard.
 - **Transparency:** days used, analysis window and latest collection date.
 
-Out of scope for the prototype (noted as next steps): price alerts, creating routes through the UI, automated real-data collection, round trips, baggage and login.
+### Simulated alert: what if the price reaches your target?
+
+The radar answers whether the price is expensive or cheap right now; the **simulated alert** answers the next question: *is the price I want to pay realistic for this route?* On the route detail page, the traveler enters a target price (the default is P25, the good-price ceiling, with shortcuts for the typical price and the period minimum) and immediately sees:
+
+- **whether it would fire today** (current price equal to or below the target);
+- **how many previous days** had the daily lowest price equal to or below the target, as a count and percentage;
+- **the last time** the price reached it and **the lowest price in the period**;
+- **how far** the current price is from the target, in BRL and percentage;
+- the target as a **dashed line on the history chart**.
+
+The alert can be saved in the browser and appears on the dashboard with each route's status ("Would fire now" or "R$ X to go"). Why it helps travelers: they stop waiting for a price that never existed or buying in a rush for fear of missing an offer that is still expensive — they see the evidence from the route's own history (for example, on GRU→GIG the good-price ceiling, R$ 655.69, appeared on 23 of the previous 89 days, 26%, last on 2026-12-11; today R$ 136.12, 17.2%, are missing). And, consistent with the radar, the screen makes clear it is a **local simulation**: it sends no notification, does not predict the future and does not guarantee the price will return to the target. The rule is in [`docs/prototipo/07-alerta-simulado.md`](docs/prototipo/07-alerta-simulado.md) (in Portuguese).
+
+Out of scope for the prototype (noted as next steps): real alerts with email/push, creating routes through the UI, automated real-data collection, round trips, baggage and login.
 
 ## How to run the prototype
 
@@ -150,8 +163,8 @@ Tests:
 
 ```bash
 cd backend && ./mvnw test                      # 34 tests: domain + HTTP→PostgreSQL integration (Testcontainers) + seed integrity
-cd frontend && pnpm test                       # 47 unit/component tests (Vitest + Testing Library + MSW)
-cd frontend && pnpm e2e                        # 9 E2E tests (Playwright) against real backend + frontend + database
+cd frontend && pnpm test                       # 58 unit/component tests (Vitest + Testing Library + MSW)
+cd frontend && pnpm e2e                        # 10 E2E tests (Playwright) against real backend + frontend + database
 ```
 
 For E2E, keep the database running (`docker compose up -d`) and install Chromium once with `cd frontend && pnpm exec playwright install chromium`. Playwright starts the test backend on port `18080` and Vite on `5173` (override with `E2E_BACKEND_PORT` / `E2E_FRONTEND_PORT`).
@@ -173,7 +186,7 @@ The result matches the API and the tests: `SSA→GIG` is `BOM_PRECO` (R$ 263.53;
 backend/    REST API in Spring Boot (modular monolith, DDD in the "radar" context)
 frontend/   SPA in React + Vite + TypeScript + Tailwind + shadcn/ui (Feature-Sliced Design),
             editorial dashboard in the "Ink" design system (Archivo + Martian Mono, paper/ink/gold),
-            with light and dark themes, KPIs, price overview, distribution, table/cards
+            with light and dark themes, KPIs, price overview, distribution, simulated alert, table/cards
 data/       pilot spreadsheet: precos-ficticios.csv
 scripts/    seed migration generator from the CSV
 sql/        reference SQL queries (lowest price, average, trend and good-price rule)
@@ -181,5 +194,6 @@ docs/       institutional and prototype documentation (in Portuguese)
 ```
 
 - [`docs/institucional/`](docs/institucional/) — PassHub context, traveler problem, good-price definition, impact, research and spreadsheet analysis.
-- [`docs/prototipo/`](docs/prototipo/) — architecture, data model, radar rules, API, testing strategy and implementation plan.
+- [`docs/prototipo/`](docs/prototipo/) — architecture, data model, radar rules, simulated alert, API, testing strategy and implementation plan.
 - [`docs/adr/`](docs/adr/) — recorded architecture decisions.
+- [`DECISOES.md`](DECISOES.md) — priorities, what was left out, where the AI went wrong, research notes and SQL-vs-data verification (in Portuguese).
