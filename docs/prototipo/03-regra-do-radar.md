@@ -37,6 +37,16 @@ Cada linha da planilha é uma oferta: `(data da coleta, companhia, número do vo
 - Usar mediana e quartis evita que um pico atípico distorça o "normal".
 - O resultado é conservador: só ~25% dos dias históricos ficam abaixo do P25.
 
+## Como a interface comunica a incerteza
+
+Quando `classification = INSUFFICIENT_DATA` (menos de 14 dias de histórico anterior), a interface não força um veredito:
+
+- selo **“Histórico insuficiente”** em cinza, no lugar de “bom preço”/“acima do normal”;
+- manchete **“Ainda não dá para dizer se está caro ou barato”** + texto com quantos dias existem e quantos faltam;
+- painel **“Ainda coletando histórico”** com barra de progresso e contador **“X de 14 dias de histórico”** no lugar dos cartões de estatística;
+- gráfico só com a linha do menor preço diário, **sem faixa típica nem preço típico**;
+- painel de contexto reduzido a última coleta e companhia mais barata, avisando que tendência e posição aparecem quando houver dias suficientes.
+
 ## Ofertas da última coleta (bônus)
 
 Além da classificação, o detalhe mostra todas as ofertas da data mais recente com preço e diferença percentual em relação à mais barata — respondendo "qual é a companhia mais barata agora nessa rota?".

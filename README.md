@@ -42,6 +42,18 @@ Com isso, a classificação fica:
 
 O rótulo nunca aparece sozinho: ele vem acompanhado da explicação, por exemplo, *"R$ 791,81 está 12,2% acima do preço típico de R$ 706,00 e acima da faixa típica (R$ 655,69 – R$ 744,50)"*. Assim o viajante entende o "porquê" sem precisar de estatística.
 
+### Como a interface comunica a incerteza (histórico insuficiente)
+
+Quando a rota tem menos de 14 dias de histórico anterior, a tela **não improvisa um rótulo de caro ou barato**:
+
+- o selo mostra **“Histórico insuficiente”** (em cinza, sem a cor de oportunidade ou alerta) no lugar de “bom preço”/“acima do normal”;
+- o texto principal vira **“Ainda não dá para dizer se está caro ou barato”**, seguido de *“São X dias de histórico e o radar precisa de pelo menos 14 para comparar com segurança.”*;
+- no lugar das estatísticas (preço típico, faixa típica, mínimo/máximo) aparece o painel **“Ainda coletando histórico”** com uma barra de progresso e o contador **“X de 14 dias de histórico”**;
+- o gráfico mostra apenas a linha do menor preço diário disponível, **sem faixa típica nem linha de preço típico**;
+- o painel de contexto exibe só última coleta e companhia mais barata, explicando que tendência e posição no histórico aparecem quando houver dias suficientes.
+
+Esse estado é coberto por testes de componente, integração e domínio; como as 6 rotas da planilha atual já têm entre 77 e 89 dias de histórico, ele não aparece no seed, mas está pronto para qualquer rota nova.
+
 ## O que pode dar errado se o radar errar
 
 O erro mais grave é dizer **"bom preço" quando a passagem está cara**. O viajante compra com medo de perder a oportunidade e paga mais caro do que pagaria esperando; pior, ele confia na ferramenta e depois descobre que foi enganado. Para a PassHub, isso destrói a confiança justamente no momento da decisão de compra.
@@ -107,7 +119,28 @@ cd backend && ./mvnw spring-boot:run          # no Windows: .\mvnw.cmd spring-bo
 cd frontend && pnpm install && pnpm dev
 ```
 
-O Flyway cria o schema e carrega a planilha do piloto na primeira subida do back-end. Se você já tinha um volume antigo do protótipo (seed sintético anterior), recrie o volume com `docker compose down -v && docker compose up -d`. Portas/configurações podem ser trocadas por variáveis de ambiente: `SERVER_PORT`, `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` no back; `VITE_API_PROXY_TARGET` no front.
+### Conexão com o PostgreSQL
+
+O `docker-compose.yml` na raiz sobe o PostgreSQL 18 usado pelo back-end. Configuração padrão (também definida em `backend/src/main/resources/application.yml`):
+
+| Item | Valor padrão |
+| --- | --- |
+| Container | `passhub-radar-db` (`postgres:18-alpine`) |
+| Host / porta | `localhost:5439` (mapeada para `5432` dentro do container) |
+| Banco | `passhub_radar` |
+| Usuário / senha | `passhub` / `passhub` |
+| URL JDBC | `jdbc:postgresql://localhost:5439/passhub_radar` |
+| Volume | `passhubdesafio_passhub_radar_pgdata` (montado em `/var/lib/postgresql`) |
+
+Verificando a conexão:
+
+```bash
+docker compose ps                                             # container deve estar "healthy"
+docker exec passhub-radar-db psql -U passhub -d passhub_radar -c "\dt"
+docker exec passhub-radar-db psql -U passhub -d passhub_radar -c "SELECT count(*) FROM price_observations;"
+```
+
+O Flyway cria o schema e carrega a planilha do piloto na primeira subida do back-end. Se você já tinha um volume antigo do protótipo (seed sintético anterior), recrie o volume com `docker compose down -v && docker compose up -d`. Portas/configurações podem ser trocadas por variáveis de ambiente: `SERVER_PORT`, `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` no back; `VITE_API_PROXY_TARGET` no front. Os testes de integração não dependem desse container: o Testcontainers sobe um PostgreSQL 18 efêmero com as mesmas migrations.
 
 Para regerar a migration de seed a partir do CSV: `node scripts/generate-seed-sql.mjs`.
 

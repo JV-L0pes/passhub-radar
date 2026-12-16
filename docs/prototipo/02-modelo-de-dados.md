@@ -57,6 +57,16 @@ Restrições: `UNIQUE (route_id, observed_date, flight_number, airline_id)` — 
 4. **Cotações da mesma rota e mesma data = ofertas concorrentes.** A série do radar usa o **menor preço de cada dia** por rota e o preço atual é a oferta mais barata da coleta mais recente.
 5. **Sem `trips`/data de ida.** O modelo anterior (sintético) foi substituído para refletir a planilha real.
 
+## Evolução futura: quando uma tabela de voos fizer sentido
+
+Hoje `flight_number` é atributo da oferta porque a planilha não traz dados de voo além do número (sem data/hora de partida, duração, aeronave) e o número não forma série estável (988 valores para 1008 linhas). Se o produto passar a receber uma fonte de **malha/voos programados** ou dados específicos de voo, a evolução natural é:
+
+- criar `flights` com `id`, `airline_id` (FK → `airlines`), `route_id` (FK → `routes`), `flight_number`, `departure_date`, `departure_time`, `arrival_time`, `aircraft` etc., com chave natural `(airline_id, flight_number, departure_date)` — agora o voo é uma entidade estável e identificável;
+- adicionar `flight_id` (FK → `flights`) em `price_observations`, mantendo as colunas de snapshot (`observed_date`, `price_cents`, `source`) e podendo manter `flight_number`/`airline_id` como denormalização histórica ou removê-las após migração;
+- o radar continua comparando por rota + data da coleta (menor preço diário), mas passa a permitir filtros e séries por voo/companhia quando houver dados suficientes.
+
+Essa mudança é aditiva: exige nova migration Flyway, não quebra a chave natural atual e preserva o histórico já carregado.
+
 ## Dados do piloto (seed real)
 
 - 6 rotas: BSB→FOR, CNF→SSA, GRU→CWB, GRU→GIG, POA→REC, SSA→GIG; 1008 cotações; 4 companhias; 90 datas (15/09/2026 a 13/12/2026).

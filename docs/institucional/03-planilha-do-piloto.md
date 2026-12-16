@@ -39,6 +39,14 @@ Cada dia tem ofertas de produtos diferentes (companhias e voos distintos). Compa
 - **Padrão por dia da semana da coleta:** os dados mostram índice médio de ~94 nos dias úteis (seg–qui) e ~107 de sexta a domingo (100 = média da rota). Virou a seção informativa "Quando os preços sobem" no painel — não é regra de classificação do radar.
 - **Tendência de 7 dias** do menor preço diário.
 
-## Pergunta feita ao Tutor de IA (e por que ela importa)
+## Pergunta feita ao Tutor de IA e resposta obtida
+
+**Pergunta enviada:**
 
 > Estou modelando um radar de preços a partir de uma planilha com `data, origem, destino, companhia, numero_voo, preco`. A coluna `data` é a data da coleta (não a data de ida) e o `numero_voo` quase não se repete entre datas (988 voos para 1008 linhas). Faz sentido ter três tabelas (`routes`, `airlines`, `price_observations`, com o voo como atributo da oferta) em vez de separar uma tabela de `flights`? E para comparar "preço de hoje" com o normal, é mais defensável usar o menor preço de cada dia por rota como série histórica, ou comparar cada oferta individualmente contra todas as ofertas da rota? Minha preocupação é não misturar produtos diferentes nem criar uma tabela de voos que não tem série histórica.
+
+**Resposta exata do Tutor:**
+
+> Excelente raciocínio sobre a modelagem, JV-L0pes! Separar a rota, a companhia e as observações de preço faz total sentido para evitar redundância e organizar os dados. Sobre a sua dúvida de comparar o "preço de hoje", pense no seguinte: um passageiro que quer viajar de A para B se importa mais com o preço do voo exato daquela companhia ou com o menor preço disponível para aquela rota naquele dia?
+
+**Como a resposta entrou no projeto:** o Tutor validou a modelagem em `routes` + `airlines` + `price_observations` e direcionou a decisão para o **menor preço disponível para a rota naquele dia**. Por isso a série do radar é o menor preço diário por rota e o preço atual é a menor oferta da coleta mais recente (não a oferta de um voo/companhia específico). A visão por companhia não foi descartada: virou as **ofertas da última coleta** no detalhe e a matriz **“Companhias por rota”** no painel (preço médio e dias como menor preço), atendendo tanto quem quer o menor preço da rota quanto quem quer comparar companhias.
