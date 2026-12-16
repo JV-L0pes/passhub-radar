@@ -67,7 +67,9 @@ Isso vira três tabelas:
 | `airlines` | a companhia aérea | `id`, `name`, `created_at` — único por `name` |
 | `price_observations` | cada oferta coletada | `id`, `route_id`, `airline_id`, `flight_number`, `observed_date`, `price_cents`, `currency`, `source` |
 
-Relação: uma rota tem várias cotações; uma companhia pode aparecer em várias cotações. A chave natural de uma cotação é `(route_id, observed_date, flight_number, airline_id)` — o CSV não tem duplicatas nessa combinação, e essa restrição é garantida no banco. A consulta do radar agrupa as cotações da rota por `observed_date`, pega o menor preço de cada dia e analisa os últimos 90 dias — por isso o índice em `(route_id, observed_date DESC, price_cents)`.
+**Por que uma tabela aponta para a outra (chaves estrangeiras):** `price_observations.route_id` aponta para `routes.id` porque cada cotação pertence a exatamente uma rota — assim a origem e o destino ficam guardados uma única vez e não se repetem em cada linha. `price_observations.airline_id` aponta para `airlines.id` porque cada oferta é de uma companhia, e o nome dela também fica em um lugar só. Já o número do voo não vira tabela `flights`: ele fica como coluna em `price_observations` porque aparece em 988 valores para 1008 linhas e quase nunca forma uma série estável do mesmo voo; uma tabela de voos teria centenas de registros sem histórico e não ajudaria a comparar preços da rota.
+
+A chave natural de uma cotação é `(route_id, observed_date, flight_number, airline_id)` — o CSV não tem duplicatas nessa combinação, e essa restrição é garantida no banco. A consulta do radar agrupa as cotações da rota por `observed_date`, pega o menor preço de cada dia e analisa os últimos 90 dias — por isso o índice em `(route_id, observed_date DESC, price_cents)`.
 
 Detalhes do modelo, decisões e o diagrama completo estão em [`docs/`](docs/).
 
