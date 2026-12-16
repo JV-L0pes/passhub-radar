@@ -154,6 +154,17 @@ cd frontend && pnpm e2e                        # 9 testes E2E (Playwright) com b
 
 Para o E2E, deixe o banco no ar (`docker compose up -d`) e instale o Chromium uma vez com `cd frontend && pnpm exec playwright install chromium`. O Playwright sobe o back-end de teste na porta `18080` e o Vite na `5173` (pode sobrescrever com `E2E_BACKEND_PORT` / `E2E_FRONTEND_PORT`).
 
+### Consultas SQL de referência
+
+[`sql/consultas_radar.sql`](sql/consultas_radar.sql) traz as consultas SQL equivalentes à regra do radar: tabelas e volume carregado, por rota o menor preço, preço médio diário, mediana/quartis, tendência de 7 dias e classificação (`BOM_PRECO`, `NORMAL`, `ACIMA_DO_NORMAL`, `HISTORICO_INSUFICIENTE`), além das ofertas da última coleta. A regra de "bom preço" está justificada em comentários no próprio arquivo. Para executar:
+
+```bash
+docker cp sql/consultas_radar.sql passhub-radar-db:/tmp/consultas_radar.sql
+docker exec passhub-radar-db psql -U passhub -d passhub_radar -v ON_ERROR_STOP=1 -f /tmp/consultas_radar.sql
+```
+
+O resultado bate com a API e com os testes: `SSA→GIG` como `BOM_PRECO` (R$ 263,53; P25 R$ 277,76; mediana R$ 298,07; P75 R$ 315,47) e as demais rotas como `ACIMA_DO_NORMAL`.
+
 ## Estrutura do repositório e documentação
 
 ```
@@ -163,6 +174,7 @@ frontend/   SPA em React + Vite + TypeScript + Tailwind + shadcn/ui (Feature-Sli
             com tema claro e escuro, KPIs, panorama de preços, distribuição, tabela/cartões
 data/       planilha do piloto: precos-ficticios.csv
 scripts/    gerador da migration de seed a partir do CSV
+sql/        consultas SQL de referência (menor preço, média, tendência e regra de bom preço)
 docs/       documentação institucional e de protótipo
 ```
 
