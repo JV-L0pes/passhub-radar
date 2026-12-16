@@ -1,6 +1,7 @@
 package br.com.passhub.radar.interfaces.rest.dto;
 
 import java.time.LocalDate;
+import java.util.List;
 
 import br.com.passhub.radar.application.view.RouteRadar;
 import br.com.passhub.radar.domain.model.PriceObservation;
@@ -24,7 +25,8 @@ public record RouteSummaryResponse(
 		Double variationFromTypicalPercent,
 		int sampleSize,
 		int minSamples,
-		int offersCount) {
+		int offersCount,
+		List<DailyPriceResponse> history) {
 
 	public static RouteSummaryResponse from(RouteRadar radar) {
 		RadarAnalysis analysis = radar.analysis();
@@ -47,6 +49,7 @@ public record RouteSummaryResponse(
 				statistics == null ? null : statistics.variationFromTypicalPercent(),
 				analysis.sampleSize(),
 				analysis.minSamples(),
-				analysis.offersCount());
+				analysis.offersCount(),
+				analysis.history().stream().map(DailyPriceResponse::from).toList());
 	}
 }

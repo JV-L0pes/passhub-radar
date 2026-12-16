@@ -27,7 +27,8 @@ public final class RouteRadarFixtures {
 			Double variationFromTypicalPercent,
 			int sampleSize,
 			int minSamples,
-			int offersCount) {
+			int offersCount,
+			List<DailyPriceDto> history) {
 	}
 
 	public record StatisticsDto(

@@ -24,6 +24,32 @@ export interface RouteRadarSummary {
   sampleSize: number
   minSamples: number
   offersCount: number
+  history: DailyPrice[]
+}
+
+export interface AirlineRouteStats {
+  airline: string
+  offersCount: number
+  averagePriceCents: number
+  cheapestDays: number
+  cheapest: boolean
+}
+
+export interface RouteAirlines {
+  routeId: number
+  originIata: string
+  destinationIata: string
+  airlines: AirlineRouteStats[]
+}
+
+export interface WeekdayIndex {
+  weekday: string
+  indexPercent: number
+}
+
+export interface RadarInsights {
+  routeAirlines: RouteAirlines[]
+  weekdayPattern: WeekdayIndex[]
 }
 
 export interface CurrentOffer {

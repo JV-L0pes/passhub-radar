@@ -36,7 +36,7 @@ Cada dia tem ofertas de produtos diferentes (companhias e voos distintos). Compa
 ## Bônus já suportados pela planilha
 
 - **Companhia mais barata por rota** na última coleta (e comparação percentual entre as ofertas do dia).
-- **Histórico completo por rota** com o padrão por dia da semana da coleta (os dados sugerem preços mais altos em coletas de fim de semana — hipótese para explorar depois, não virou regra do radar).
+- **Padrão por dia da semana da coleta:** os dados mostram índice médio de ~94 nos dias úteis (seg–qui) e ~107 de sexta a domingo (100 = média da rota). Virou a seção informativa "Quando os preços sobem" no painel — não é regra de classificação do radar.
 - **Tendência de 7 dias** do menor preço diário.
 
 ## Pergunta feita ao Tutor de IA (e por que ela importa)

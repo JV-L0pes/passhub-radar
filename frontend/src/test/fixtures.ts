@@ -1,4 +1,5 @@
 import type {
+  RadarInsights,
   RouteRadarDetail,
   RouteRadarSummary,
 } from '@/entities/route/model/types'
@@ -20,6 +21,11 @@ export const goodRoute: RouteRadarSummary = {
   sampleSize: 89,
   minSamples: 14,
   offersCount: 230,
+  history: [
+    { date: '2026-12-11', priceCents: 29000 },
+    { date: '2026-12-12', priceCents: 28500 },
+    { date: '2026-12-13', priceCents: 26353 },
+  ],
 }
 
 export const normalRoute: RouteRadarSummary = {
@@ -39,6 +45,11 @@ export const normalRoute: RouteRadarSummary = {
   sampleSize: 86,
   minSamples: 14,
   offersCount: 156,
+  history: [
+    { date: '2026-12-11', priceCents: 60000 },
+    { date: '2026-12-12', priceCents: 64000 },
+    { date: '2026-12-13', priceCents: 62000 },
+  ],
 }
 
 export const aboveRoute: RouteRadarSummary = {
@@ -58,6 +69,11 @@ export const aboveRoute: RouteRadarSummary = {
   sampleSize: 89,
   minSamples: 14,
   offersCount: 230,
+  history: [
+    { date: '2026-12-11', priceCents: 76000 },
+    { date: '2026-12-12', priceCents: 81000 },
+    { date: '2026-12-13', priceCents: 79181 },
+  ],
 }
 
 export const insufficientRoute: RouteRadarSummary = {
@@ -77,6 +93,13 @@ export const insufficientRoute: RouteRadarSummary = {
   sampleSize: 4,
   minSamples: 14,
   offersCount: 9,
+  history: [
+    { date: '2026-12-09', priceCents: 69000 },
+    { date: '2026-12-10', priceCents: 70000 },
+    { date: '2026-12-11', priceCents: 71000 },
+    { date: '2026-12-12', priceCents: 70500 },
+    { date: '2026-12-13', priceCents: 72410 },
+  ],
 }
 
 export const allRoutes: RouteRadarSummary[] = [
@@ -85,6 +108,40 @@ export const allRoutes: RouteRadarSummary[] = [
   normalRoute,
   aboveRoute,
 ]
+
+export const insightsFixture: RadarInsights = {
+  routeAirlines: [
+    {
+      routeId: 1,
+      originIata: 'GRU',
+      destinationIata: 'GIG',
+      airlines: [
+        { airline: 'VoeJá', offersCount: 78, averagePriceCents: 70119, cheapestDays: 68, cheapest: true },
+        { airline: 'CeuLinhas', offersCount: 72, averagePriceCents: 74696, cheapestDays: 18, cheapest: false },
+        { airline: 'AeroSul', offersCount: 80, averagePriceCents: 81679, cheapestDays: 4, cheapest: false },
+      ],
+    },
+    {
+      routeId: 6,
+      originIata: 'SSA',
+      destinationIata: 'GIG',
+      airlines: [
+        { airline: 'VoeJá', offersCount: 74, averagePriceCents: 29667, cheapestDays: 49, cheapest: true },
+        { airline: 'RotaBrasil', offersCount: 74, averagePriceCents: 30890, cheapestDays: 28, cheapest: false },
+        { airline: 'CeuLinhas', offersCount: 82, averagePriceCents: 31842, cheapestDays: 13, cheapest: false },
+      ],
+    },
+  ],
+  weekdayPattern: [
+    { weekday: 'MONDAY', indexPercent: 94.8 },
+    { weekday: 'TUESDAY', indexPercent: 94.4 },
+    { weekday: 'WEDNESDAY', indexPercent: 94.7 },
+    { weekday: 'THURSDAY', indexPercent: 94.3 },
+    { weekday: 'FRIDAY', indexPercent: 107.2 },
+    { weekday: 'SATURDAY', indexPercent: 107.4 },
+    { weekday: 'SUNDAY', indexPercent: 106.8 },
+  ],
+}
 
 export const goodDetail: RouteRadarDetail = {
   routeId: 6,

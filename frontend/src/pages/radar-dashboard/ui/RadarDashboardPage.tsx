@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { useState } from 'react'
 import { ArrowClockwise, WarningCircle } from '@phosphor-icons/react'
 import { useSearchParams } from 'react-router-dom'
-import { fetchRoutes } from '@/entities/route/api/routeApi'
+import { fetchInsights, fetchRoutes } from '@/entities/route/api/routeApi'
 import type { RouteRadarSummary } from '@/entities/route/model/types'
 import { RouteCard } from '@/entities/route/ui/RouteCard'
 import {
@@ -14,19 +14,23 @@ import {
 import { ClassificationFilter } from '@/features/filter-routes/ui/ClassificationFilter'
 import { filterRoutesByQuery } from '@/features/search-routes/model/routeSearch'
 import { RouteSearchInput } from '@/features/search-routes/ui/RouteSearchInput'
+import { formatDate } from '@/shared/lib/format'
 import { useMediaQuery } from '@/shared/lib/useMediaQuery'
 import { useResource } from '@/shared/lib/useResource'
 import { Button } from '@/shared/ui/button'
 import { Skeleton } from '@/shared/ui/skeleton'
+import { AirlineMatrix } from '@/widgets/airline-matrix/ui/AirlineMatrix'
 import { PriceOverviewCard } from '@/widgets/price-overview/ui/PriceOverviewCard'
 import { RadarDistributionCard } from '@/widgets/radar-distribution/ui/RadarDistributionCard'
 import { RadarKpiGrid } from '@/widgets/radar-kpis/ui/RadarKpiGrid'
 import { RoutesTable } from '@/widgets/routes-table/ui/RoutesTable'
+import { WeekdayPattern } from '@/widgets/weekday-pattern/ui/WeekdayPattern'
 
 const WINDOW_DAYS = 90
 
 export function RadarDashboardPage() {
   const resource = useResource(fetchRoutes)
+  const insightsResource = useResource(fetchInsights)
   const [searchParams, setSearchParams] = useSearchParams()
   const [query, setQuery] = useState('')
   const isDesktop = useMediaQuery('(min-width: 768px)')
@@ -44,6 +48,12 @@ export function RadarDashboardPage() {
 
   const routes = resource.status === 'success' ? resource.data : null
   const minSamples = routes?.[0]?.minSamples ?? 14
+  const latestObservedDate =
+    routes != null && routes.length > 0
+      ? routes
+          .map((route) => route.observedDate)
+          .reduce((a, b) => (a > b ? a : b))
+      : null
 
   return (
     <div className="shell pt-10 pb-16 sm:pt-14 lg:pt-16">
@@ -63,7 +73,9 @@ export function RadarDashboardPage() {
               <ArrowClockwise size={14} weight="bold" aria-hidden="true" />
               Atualizar
             </Button>
-            <p className="label text-ash">Sem chute, sem planilha</p>
+            {latestObservedDate != null && (
+              <p className="label text-ash">Última coleta em {formatDate(latestObservedDate)}</p>
+            )}
           </div>
         </div>
 
@@ -100,6 +112,29 @@ export function RadarDashboardPage() {
             <RadarKpiGrid routes={resource.data} />
             <PriceOverviewCard routes={resource.data} className="mt-16" />
             <RadarDistributionCard routes={resource.data} className="mt-16" />
+            {insightsResource.status === 'success' && (
+              <div className="mt-16 grid gap-x-12 gap-y-16 xl:grid-cols-[1.55fr_1fr]">
+                <AirlineMatrix insights={insightsResource.data} />
+                <WeekdayPattern pattern={insightsResource.data.weekdayPattern} />
+              </div>
+            )}
+            {insightsResource.status === 'loading' && (
+              <div
+                className="mt-16 grid gap-x-12 gap-y-16 xl:grid-cols-[1.55fr_1fr]"
+                aria-hidden="true"
+              >
+                <div className="border-t-2 border-ink pt-5">
+                  <Skeleton className="h-2.5 w-24" />
+                  <Skeleton className="mt-4 h-9 w-72" />
+                  <Skeleton className="mt-6 h-[260px] w-full" />
+                </div>
+                <div className="border-t-2 border-ink pt-5">
+                  <Skeleton className="h-2.5 w-20" />
+                  <Skeleton className="mt-4 h-9 w-60" />
+                  <Skeleton className="mt-6 h-[220px] w-full" />
+                </div>
+              </div>
+            )}
             <RoutesPanel
               routes={resource.data}
               filter={filter}
@@ -216,7 +251,7 @@ function RoutesPanel({
     <section aria-labelledby="routes-title" className="mt-16 border-t-2 border-ink pt-5">
       <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
         <div>
-          <p className="label text-ash">03 — Rotas</p>
+          <p className="label text-ash">05 — Rotas</p>
           <div className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-1">
             <h2 id="routes-title" className="display text-[clamp(1.9rem,3.4vw,2.8rem)] text-ink">
               Rotas monitoradas

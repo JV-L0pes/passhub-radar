@@ -1,8 +1,5 @@
-import type { ReactNode } from 'react'
 import { cn } from 'cn'
-import { classificationTone } from '@/entities/route/lib/classification'
 import type { Classification, RouteRadarSummary } from '@/entities/route/model/types'
-import { TONE_STYLES } from '@/entities/route/ui/toneStyles'
 
 interface RadarKpiGridProps {
   routes: RouteRadarSummary[]
@@ -13,27 +10,23 @@ interface KpiCellProps {
   value: string
   hint: string
   tone?: 'muted' | 'good' | 'above'
-  children?: ReactNode
 }
 
-function KpiCell({ label, value, hint, tone = 'muted', children }: KpiCellProps) {
+function KpiCell({ label, value, hint, tone = 'muted' }: KpiCellProps) {
   return (
     <div className="border-b border-rule p-5 [&:nth-child(odd)]:border-r sm:p-6 lg:border-b-0 lg:border-r lg:[&:nth-child(odd)]:border-r lg:last:border-r-0">
       <p className="label text-ash">{label}</p>
       <p className="display mt-4 text-[clamp(2.4rem,4.2vw,3.5rem)] leading-[0.85] tracking-[-0.05em] text-ink tabular-nums">
         {value}
       </p>
-      <div className="mt-4 flex items-end justify-between gap-3">
-        <p
-          className={cn(
-            'text-xs leading-relaxed',
-            tone === 'good' ? 'text-gold' : tone === 'above' ? 'text-brick' : 'text-ash',
-          )}
-        >
-          {hint}
-        </p>
-        {children}
-      </div>
+      <p
+        className={cn(
+          'mt-4 text-xs leading-relaxed',
+          tone === 'good' ? 'text-gold' : tone === 'above' ? 'text-brick' : 'text-ash',
+        )}
+      >
+        {hint}
+      </p>
     </div>
   )
 }
@@ -71,16 +64,7 @@ export function RadarKpiGrid({ routes }: RadarKpiGridProps) {
       aria-label="Indicadores do radar"
       className="mt-12 grid grid-cols-2 border-t-2 border-ink lg:grid-cols-4 lg:border-b lg:border-rule"
     >
-      <KpiCell label="Rotas monitoradas" value={String(routes.length)} hint="com histórico próprio">
-        <div className="flex shrink-0 items-center gap-1" aria-hidden="true">
-          {routes.map((route) => (
-            <span
-              key={route.routeId}
-              className={cn('size-1.5', TONE_STYLES[classificationTone(route.classification)].dot)}
-            />
-          ))}
-        </div>
-      </KpiCell>
+      <KpiCell label="Rotas monitoradas" value={String(routes.length)} hint="com histórico próprio" />
       <KpiCell
         label="Bom preço agora"
         value={String(goodCount)}

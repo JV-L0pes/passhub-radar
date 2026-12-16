@@ -14,6 +14,8 @@ test.describe('Radar de preços', () => {
 
     await expect(page.getByRole('heading', { level: 1, name: 'Radar de preços' })).toBeVisible()
     await expect(page.getByText(/dados sintéticos do piloto/i).first()).toBeVisible()
+    await expect(page.getByText(/última coleta em 13 de dezembro de 2026/i)).toBeVisible()
+    await expect(page.getByText('Sem chute, sem planilha')).toHaveCount(0)
 
     const kpis = page.getByRole('region', { name: 'Indicadores do radar' })
     await expect(kpis).toContainText(/rotas monitoradas/i)
@@ -35,6 +37,20 @@ test.describe('Radar de preços', () => {
     await expect(distribution).toContainText(/histórico insuficiente/i)
     await expect(distribution).toContainText('17%')
     await expect(distribution).toContainText('83%')
+
+    await expect(overview.locator('svg[role="img"]')).toHaveCount(6)
+
+    const airlineMatrix = page.getByRole('region', { name: 'Companhias por rota' })
+    await expect(airlineMatrix.getByRole('columnheader', { name: 'VoeJá' })).toBeVisible()
+    await expect(airlineMatrix.getByRole('columnheader', { name: 'AeroSul' })).toBeVisible()
+    await expect(airlineMatrix).toContainText('R$ 701,19')
+    await expect(airlineMatrix).toContainText('R$ 296,67')
+    await expect(airlineMatrix).toContainText('mais barata · 68× menor')
+
+    const weekdayPattern = page.getByRole('region', { name: 'Quando os preços sobem' })
+    await expect(weekdayPattern).toContainText('107,4')
+    await expect(weekdayPattern).toContainText('94,3')
+    await expect(weekdayPattern.getByText('sáb')).toBeVisible()
 
     const routes = routesRegion(page)
     await expect(routes.getByRole('table')).toBeVisible()

@@ -33,7 +33,43 @@ Lista as rotas monitoradas com o resumo do radar. Ordenada por origem e destino.
 
 - `currentPriceCents` é o **menor preço** da coleta mais recente (`observedDate`), com a companhia e o voo dessa oferta.
 - `sampleSize` é o número de **dias** na baseline; `offersCount` é o total de ofertas (linhas da planilha) da rota.
+- `history` traz o menor preço de cada dia da janela (baseline + data atual) e alimenta os small multiples do panorama.
 - Quando `classification = INSUFFICIENT_DATA`: `typicalPriceCents`, `lowerBandCents`, `upperBandCents` e `variationFromTypicalPercent` são `null`.
+
+## `GET /api/insights`
+
+Indicadores derivados de todas as ofertas coletadas: média por companhia em cada rota (destacando a companhia mais barata com mais frequência) e índice semanal do menor preço diário.
+
+**200 OK**
+
+```json
+{
+  "routeAirlines": [
+    {
+      "routeId": 1,
+      "originIata": "GRU",
+      "destinationIata": "GIG",
+      "airlines": [
+        { "airline": "VoeJá", "offersCount": 78, "averagePriceCents": 70119, "cheapestDays": 68, "cheapest": true },
+        { "airline": "CeuLinhas", "offersCount": 72, "averagePriceCents": 74696, "cheapestDays": 18, "cheapest": false },
+        { "airline": "AeroSul", "offersCount": 80, "averagePriceCents": 81679, "cheapestDays": 4, "cheapest": false }
+      ]
+    }
+  ],
+  "weekdayPattern": [
+    { "weekday": "MONDAY", "indexPercent": 94.8 },
+    { "weekday": "TUESDAY", "indexPercent": 94.4 },
+    { "weekday": "WEDNESDAY", "indexPercent": 94.7 },
+    { "weekday": "THURSDAY", "indexPercent": 94.3 },
+    { "weekday": "FRIDAY", "indexPercent": 107.2 },
+    { "weekday": "SATURDAY", "indexPercent": 107.4 },
+    { "weekday": "SUNDAY", "indexPercent": 106.8 }
+  ]
+}
+```
+
+- `cheapestDays` = número de dias em que a companhia teve a oferta mais barata da rota; empate resolvido por companhia e voo. `cheapest = true` marca a companhia com mais dias como mais barata na rota.
+- `weekdayPattern`: índice = 100 × média (entre rotas) da razão entre o menor preço do dia e a média diária da própria rota; normalizar por rota evita que rotas caras dominem o índice.
 
 ## `GET /api/routes/{routeId}`
 

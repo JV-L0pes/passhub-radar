@@ -75,9 +75,12 @@ Detalhes do modelo, decisões e o diagrama completo estão em [`docs/`](docs/).
 
 Tudo isso é mostrado na tela de detalhe da rota, quando o dado existe:
 
+- **Panorama de preços com small multiples:** cada rota tem sua própria linha do tempo de 90 dias (menor preço diário), com a faixa típica (P25–P75) ao fundo e o marcador do preço atual.
 - **Faixa típica (P25–P75), mínimo e máximo** do período, para dar noção de quanto o preço costuma oscilar.
 - **Posição no histórico:** "mais barato do que X% dos dias".
 - **Tendência dos últimos 7 dias:** o menor preço está subindo, caindo ou estável.
+- **Companhias por rota:** matriz com o preço médio de cada companhia em cada rota nos 90 dias, destacando a companhia que ofereceu o menor preço com mais frequência.
+- **Quando os preços sobem:** índice semanal do menor preço diário por dia da semana da coleta (normalizado por rota, 100 = média da rota).
 - **Ofertas da última coleta:** comparação entre as ofertas disponíveis na data mais recente (companhia, voo, preço e diferença em relação ao menor preço), destacando a **companhia mais barata** da rota naquele dia.
 - **Transparência:** dias usados, janela de análise e data da última coleta.
 
@@ -105,7 +108,7 @@ Para regerar a migration de seed a partir do CSV: `node scripts/generate-seed-sq
 Testes:
 
 ```bash
-cd backend && ./mvnw test                      # 31 testes: domínio + integração HTTP→PostgreSQL (Testcontainers)
+cd backend && ./mvnw test                      # 33 testes: domínio + integração HTTP→PostgreSQL (Testcontainers)
 cd frontend && pnpm test                       # 47 testes de unidade/componentes (Vitest + Testing Library + MSW)
 cd frontend && pnpm e2e                        # 9 testes E2E (Playwright) com back + front + banco reais
 ```

@@ -79,6 +79,11 @@ class RouteRadarApiTest extends AbstractApiIT {
 		assertEquals(89, gruGig.sampleSize());
 		assertEquals(14, gruGig.minSamples());
 		assertEquals(230, gruGig.offersCount());
+		assertEquals(90, gruGig.history().size());
+		assertEquals(LocalDate.of(2026, 9, 15), gruGig.history().getFirst().date());
+		assertEquals(64307, gruGig.history().getFirst().priceCents());
+		assertEquals(LocalDate.of(2026, 12, 13), gruGig.history().getLast().date());
+		assertEquals(79181, gruGig.history().getLast().priceCents());
 
 		RouteSummaryDto ssaGig = seedRoutes.stream()
 				.filter(route -> route.origin().iata().equals("SSA") && route.destination().iata().equals("GIG"))
