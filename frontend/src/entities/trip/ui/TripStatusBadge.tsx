@@ -27,12 +27,12 @@ export function TripStatusBadge({ classification, className }: TripStatusBadgePr
   return (
     <span
       className={cn(
-        'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs leading-none font-semibold whitespace-nowrap',
+        'inline-flex shrink-0 items-center gap-1.5 rounded-md border px-2 py-0.5 text-[11px] leading-4 font-medium whitespace-nowrap',
         TONE_STYLES[tone].badge,
         className,
       )}
     >
-      <Icon size={14} weight="bold" aria-hidden="true" />
+      <Icon size={12} weight="bold" aria-hidden="true" />
       {classificationLabel(classification)}
     </span>
   )

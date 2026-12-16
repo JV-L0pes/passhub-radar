@@ -22,6 +22,8 @@ Lista as viagens monitoradas com o resumo do radar. Ordenada por data de ida, or
     "observedAt": "2026-12-15T12:00:00Z",
     "classification": "GOOD_PRICE",
     "typicalPriceCents": 42000,
+    "lowerBandCents": 39800,
+    "upperBandCents": 51000,
     "variationFromTypicalPercent": -21.5,
     "sampleSize": 74,
     "minSamples": 14
@@ -29,7 +31,7 @@ Lista as viagens monitoradas com o resumo do radar. Ordenada por data de ida, or
 ]
 ```
 
-Quando `classification = INSUFFICIENT_DATA`: `typicalPriceCents = null`, `variationFromTypicalPercent = null`, `sampleSize` é a quantidade de cotações anteriores (ex.: 4) e `minSamples` é o mínimo exigido (14).
+Quando `classification = INSUFFICIENT_DATA`: `typicalPriceCents`, `lowerBandCents`, `upperBandCents` e `variationFromTypicalPercent` são `null`, `sampleSize` é a quantidade de cotações anteriores (ex.: 4) e `minSamples` é o mínimo exigido (14).
 
 ## `GET /api/trips/{tripId}`
 

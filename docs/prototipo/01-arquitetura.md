@@ -36,7 +36,7 @@ Decisões:
 
 ## Front-end — Feature-Sliced Design
 
-Stack: React + TypeScript + Vite + Tailwind CSS + shadcn/ui.
+Stack: React + TypeScript + Vite + Tailwind CSS + shadcn/ui (tema escuro, fonte Geist, componentes shadcn: Card, Button, Badge, Tabs, Input, Table, Progress, Chart, Skeleton). Layout de dashboard premium: sidebar funcional (filtros via `?status=`), topbar, KPIs, panorama de preços, distribuição em donut, tabela no desktop e cartões no mobile, busca por rota/cidade.
 
 ```
 frontend/src/

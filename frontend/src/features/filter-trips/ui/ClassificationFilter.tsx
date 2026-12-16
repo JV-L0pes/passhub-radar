@@ -1,4 +1,4 @@
-import { cn } from 'cn'
+import { Tabs, TabsList, TabsTrigger } from '@/shared/ui/tabs'
 import { FILTER_ORDER, filterLabel, type TripFilter } from '../model/tripFilter'
 
 interface ClassificationFilterProps {
@@ -9,38 +9,19 @@ interface ClassificationFilterProps {
 
 export function ClassificationFilter({ value, counts, onChange }: ClassificationFilterProps) {
   return (
-    <div
-      role="group"
-      aria-label="Filtrar viagens por resultado do radar"
-      className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 py-1"
-    >
-      {FILTER_ORDER.map((filter) => {
-        const active = filter === value
-        return (
-          <button
+    <Tabs value={value} onValueChange={(next) => onChange(next as TripFilter)} className="gap-0">
+      <TabsList className="no-scrollbar h-9 max-w-full justify-start overflow-x-auto bg-muted/70 p-1">
+        {FILTER_ORDER.map((filter) => (
+          <TabsTrigger
             key={filter}
-            type="button"
-            aria-pressed={active}
-            onClick={() => onChange(filter)}
-            className={cn(
-              'inline-flex shrink-0 items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none active:translate-y-px',
-              active
-                ? 'border-brand bg-brand text-primary-foreground'
-                : 'border-border bg-card text-foreground hover:border-brand/30 hover:bg-accent/60',
-            )}
+            value={filter}
+            className="h-7 shrink-0 rounded-md px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground data-active:bg-primary data-active:text-primary-foreground data-active:shadow-none sm:px-3"
           >
-            <span>{filterLabel(filter)}</span>
-            <span
-              className={cn(
-                'rounded-full px-1.5 py-0.5 text-xs tabular-nums',
-                active ? 'bg-white/15 text-primary-foreground' : 'bg-muted text-muted-foreground',
-              )}
-            >
-              {counts[filter]}
-            </span>
-          </button>
-        )
-      })}
-    </div>
+            {filterLabel(filter)}
+            <span className="ml-1 text-[11px] tabular-nums opacity-60">{counts[filter]}</span>
+          </TabsTrigger>
+        ))}
+      </TabsList>
+    </Tabs>
   )
 }

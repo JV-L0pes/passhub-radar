@@ -1,68 +1,138 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
 import { allSummaries } from '@/test/fixtures'
+import { setMatchMedia } from '@/test/matchMedia'
 import { server } from '@/test/server'
 import { RadarDashboardPage } from './RadarDashboardPage'
 
-function renderPage() {
+function renderPage(initialEntry = '/') {
   return render(
-    <MemoryRouter>
-      <RadarDashboardPage />
+    <MemoryRouter initialEntries={[initialEntry]}>
+      <Routes>
+        <Route path="/" element={<RadarDashboardPage />} />
+      </Routes>
     </MemoryRouter>,
   )
 }
 
 describe('RadarDashboardPage', () => {
-  it('shows a loading state before rendering the monitored trips', async () => {
+  it('shows a loading state before rendering the radar', async () => {
     server.use(http.get('*/api/trips', () => HttpResponse.json(allSummaries)))
 
     renderPage()
 
+    expect(screen.getByRole('heading', { level: 1, name: 'Radar de preços' })).toBeInTheDocument()
     expect(screen.getByRole('status')).toHaveTextContent('Carregando viagens monitoradas')
-    expect(await screen.findByText('R$ 329,90')).toBeInTheDocument()
+    expect(await screen.findByRole('table')).toBeInTheDocument()
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
   })
 
-  it('renders the radar summary and one card per monitored trip', async () => {
+  it('renders the indicators, the price overview, the distribution and the trips table', async () => {
     server.use(http.get('*/api/trips', () => HttpResponse.json(allSummaries)))
 
     renderPage()
 
-    const summary = await screen.findByRole('region', { name: /resumo do radar/i })
-    expect(summary).toHaveTextContent('1 viagem com bom preço agora')
-    expect(summary).toHaveTextContent('Bom preço')
-    expect(summary).toHaveTextContent('Acima do normal')
+    const kpis = await screen.findByRole('region', { name: 'Indicadores do radar' })
+    expect(within(kpis).getByText('Viagens monitoradas')).toBeInTheDocument()
+    expect(within(kpis).getByText('Bom preço agora')).toBeInTheDocument()
+    expect(within(kpis).getByText('Cotações no histórico')).toBeInTheDocument()
+    expect(within(kpis).getByText('Acima do normal')).toBeInTheDocument()
+    expect(within(kpis).getByText('230')).toBeInTheDocument()
 
-    const links = await screen.findAllByRole('link')
-    expect(links).toHaveLength(4)
-    expect(screen.getByText('R$ 329,90')).toBeInTheDocument()
-    expect(screen.getByText('R$ 769,90')).toBeInTheDocument()
-    expect(screen.getByText('R$ 1.129,90')).toBeInTheDocument()
-    expect(screen.getByText('R$ 449,90')).toBeInTheDocument()
+    const overview = screen.getByRole('region', { name: 'Panorama de preços' })
+    expect(within(overview).getAllByRole('link')).toHaveLength(4)
+    expect(within(overview).getByRole('link', { name: /GIG/ })).toHaveAttribute(
+      'href',
+      '/viagens/1',
+    )
+    expect(within(overview).getByText('Coletando histórico')).toBeInTheDocument()
+
+    const distribution = screen.getByRole('region', { name: 'Resultados do radar' })
+    expect(
+      within(distribution).getByRole('heading', { name: 'Resultados do radar' }),
+    ).toBeInTheDocument()
+    expect(within(distribution).getByText('Bom preço')).toBeInTheDocument()
+    expect(within(distribution).getByText('Preço normal')).toBeInTheDocument()
+    expect(within(distribution).getByText('Acima do normal')).toBeInTheDocument()
+    expect(within(distribution).getByText('Histórico insuficiente')).toBeInTheDocument()
+    expect(within(distribution).getAllByText('25%')).toHaveLength(4)
+
+    const table = screen.getByRole('table')
+    expect(within(table).getAllByRole('link')).toHaveLength(4)
+    expect(within(table).getByRole('columnheader', { name: 'Rota' })).toBeInTheDocument()
+    expect(within(table).getByRole('columnheader', { name: 'Preço atual' })).toBeInTheDocument()
+    expect(within(table).getByText('R$ 329,90')).toBeInTheDocument()
+    expect(within(table).getByText('R$ 769,90')).toBeInTheDocument()
+    expect(within(table).getByText('R$ 1.129,90')).toBeInTheDocument()
+    expect(within(table).getByText('R$ 449,90')).toBeInTheDocument()
+    expect(within(table).getByText('Bom preço')).toBeInTheDocument()
+    expect(within(table).getByText('Histórico insuficiente')).toBeInTheDocument()
   })
 
-  it('filters the cards by classification', async () => {
+  it('filters the table by classification through the tabs', async () => {
     server.use(http.get('*/api/trips', () => HttpResponse.json(allSummaries)))
     const user = userEvent.setup()
 
     renderPage()
-    await screen.findByText('R$ 329,90')
+    await screen.findByRole('table')
 
-    const goodFilter = screen.getByRole('button', { name: /^Bom preço/ })
-    expect(goodFilter).toHaveAttribute('aria-pressed', 'false')
-    await user.click(goodFilter)
+    const goodTab = screen.getByRole('tab', { name: /^Bom preço/ })
+    expect(goodTab).toHaveAttribute('aria-selected', 'false')
+    await user.click(goodTab)
 
-    expect(goodFilter).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getAllByRole('link')).toHaveLength(1)
-    expect(screen.getByText('R$ 329,90')).toBeInTheDocument()
-    expect(screen.queryByText('R$ 769,90')).not.toBeInTheDocument()
-    expect(screen.queryByText('R$ 449,90')).not.toBeInTheDocument()
+    expect(goodTab).toHaveAttribute('aria-selected', 'true')
+    const table = screen.getByRole('table')
+    expect(within(table).getAllByRole('link')).toHaveLength(1)
+    expect(within(table).getByRole('link', { name: /GRU para GIG/ })).toHaveAttribute(
+      'href',
+      '/viagens/1',
+    )
+    expect(within(table).queryByText('R$ 769,90')).not.toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: /^Todos/ }))
-    expect(screen.getAllByRole('link')).toHaveLength(4)
+    await user.click(screen.getByRole('tab', { name: /^Todos/ }))
+    expect(within(screen.getByRole('table')).getAllByRole('link')).toHaveLength(4)
+  })
+
+  it('reads the initial filter from the URL', async () => {
+    server.use(http.get('*/api/trips', () => HttpResponse.json(allSummaries)))
+
+    renderPage('/?status=ABOVE_NORMAL')
+
+    await screen.findByRole('table')
+    expect(screen.getByRole('tab', { name: /^Acima do normal/ })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
+    const table = screen.getByRole('table')
+    expect(within(table).getAllByRole('link')).toHaveLength(1)
+    expect(within(table).getByText('R$ 1.129,90')).toBeInTheDocument()
+  })
+
+  it('searches by city or airport code and handles an empty search', async () => {
+    server.use(http.get('*/api/trips', () => HttpResponse.json(allSummaries)))
+    const user = userEvent.setup()
+
+    renderPage()
+    await screen.findByRole('table')
+
+    const search = screen.getByRole('searchbox', { name: 'Buscar viagens' })
+    await user.type(search, 'recife')
+
+    expect(within(screen.getByRole('table')).getAllByRole('link')).toHaveLength(1)
+    expect(within(screen.getByRole('table')).getByText('R$ 769,90')).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: /^Todos/ })).toHaveTextContent('1')
+
+    await user.clear(search)
+    await user.type(search, 'lisboa')
+
+    expect(await screen.findByText('Nenhuma viagem encontrada')).toBeInTheDocument()
+    expect(screen.queryByRole('table')).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Limpar busca' }))
+    expect(within(screen.getByRole('table')).getAllByRole('link')).toHaveLength(4)
   })
 
   it('explains the error and recovers when the person tries again', async () => {
@@ -75,16 +145,17 @@ describe('RadarDashboardPage', () => {
 
     renderPage()
 
-    expect(
-      await screen.findByText('Não foi possível carregar os dados do radar. Tente novamente.'),
-    ).toBeInTheDocument()
-    expect(screen.queryAllByRole('link')).toHaveLength(0)
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent(
+      'Não foi possível carregar os dados do radar. Tente novamente.',
+    )
+    expect(screen.queryByRole('table')).not.toBeInTheDocument()
 
     server.use(http.get('*/api/trips', () => HttpResponse.json(allSummaries)))
     await user.click(screen.getByRole('button', { name: 'Tentar novamente' }))
 
-    expect(await screen.findByText('R$ 329,90')).toBeInTheDocument()
-    expect(screen.getAllByRole('link')).toHaveLength(4)
+    expect(await screen.findByRole('table')).toBeInTheDocument()
+    expect(within(screen.getByRole('table')).getAllByRole('link')).toHaveLength(4)
   })
 
   it('shows a helpful empty state when there are no monitored trips', async () => {
@@ -98,9 +169,10 @@ describe('RadarDashboardPage', () => {
         'Assim que uma rota tiver cotações de preço registradas, ela aparece aqui com o radar.',
       ),
     ).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Indicadores do radar' })).not.toBeInTheDocument()
   })
 
-  it('shows an empty filter state when the selected classification has no trips', async () => {
+  it('shows an empty filter state with a way back to all trips', async () => {
     server.use(
       http.get('*/api/trips', () =>
         HttpResponse.json(allSummaries.filter((trip) => trip.classification !== 'ABOVE_NORMAL')),
@@ -109,11 +181,27 @@ describe('RadarDashboardPage', () => {
     const user = userEvent.setup()
 
     renderPage()
-    await screen.findByText('R$ 329,90')
+    await screen.findByRole('table')
 
-    await user.click(screen.getByRole('button', { name: /^Acima do normal/ }))
+    await user.click(screen.getByRole('tab', { name: /^Acima do normal/ }))
 
-    await waitFor(() => expect(screen.queryAllByRole('link')).toHaveLength(0))
-    expect(screen.getByText('Nenhuma viagem neste filtro')).toBeInTheDocument()
+    expect(await screen.findByText('Nenhuma viagem neste filtro')).toBeInTheDocument()
+    expect(screen.queryByRole('table')).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Ver todas' }))
+    expect(within(screen.getByRole('table')).getAllByRole('link')).toHaveLength(3)
+  })
+
+  it('renders trip cards instead of the table on small screens', async () => {
+    setMatchMedia(false)
+    server.use(http.get('*/api/trips', () => HttpResponse.json(allSummaries)))
+
+    renderPage()
+
+    const trips = await screen.findByRole('region', { name: 'Viagens monitoradas' })
+    expect(screen.queryByRole('table')).not.toBeInTheDocument()
+    const cards = within(trips).getAllByRole('link')
+    expect(cards).toHaveLength(4)
+    expect(screen.getByText('21,5% abaixo do preço típico de R$ 420,00.')).toBeInTheDocument()
   })
 })

@@ -37,6 +37,8 @@ class TripRadarApiTest extends AbstractApiIT {
 			Instant observedAt,
 			String classification,
 			Long typicalPriceCents,
+			Long lowerBandCents,
+			Long upperBandCents,
 			Double variationFromTypicalPercent,
 			int sampleSize,
 			int minSamples) {
@@ -137,6 +139,8 @@ class TripRadarApiTest extends AbstractApiIT {
 		assertEquals(17500, good.currentPriceCents());
 		assertEquals("BRL", good.currency());
 		assertEquals(25000L, good.typicalPriceCents());
+		assertEquals(17500L, good.lowerBandCents());
+		assertEquals(32500L, good.upperBandCents());
 		assertEquals(-30.0, good.variationFromTypicalPercent());
 		assertEquals(16, good.sampleSize());
 		assertEquals(14, good.minSamples());
@@ -151,6 +155,8 @@ class TripRadarApiTest extends AbstractApiIT {
 		TripSummaryDto insufficient = ours.get(3);
 		assertEquals("INSUFFICIENT_DATA", insufficient.classification());
 		assertNull(insufficient.typicalPriceCents());
+		assertNull(insufficient.lowerBandCents());
+		assertNull(insufficient.upperBandCents());
 		assertNull(insufficient.variationFromTypicalPercent());
 		assertEquals(0, insufficient.sampleSize());
 		assertEquals(30000, insufficient.currentPriceCents());

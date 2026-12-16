@@ -19,6 +19,8 @@ export interface TripSummary {
   observedAt: string
   classification: Classification
   typicalPriceCents: number | null
+  lowerBandCents: number | null
+  upperBandCents: number | null
   variationFromTypicalPercent: number | null
   sampleSize: number
   minSamples: number

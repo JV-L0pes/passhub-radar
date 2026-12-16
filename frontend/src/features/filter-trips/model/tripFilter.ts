@@ -15,6 +15,10 @@ export function filterLabel(filter: TripFilter): string {
   return filter === 'ALL' ? 'Todos' : classificationLabel(filter)
 }
 
+export function parseTripFilter(value: string | null | undefined): TripFilter {
+  return FILTER_ORDER.includes(value as TripFilter) ? (value as TripFilter) : 'ALL'
+}
+
 export function countByFilter(trips: TripSummary[]): Record<TripFilter, number> {
   const counts: Record<TripFilter, number> = {
     ALL: trips.length,

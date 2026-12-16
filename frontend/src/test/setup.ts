@@ -1,6 +1,7 @@
 import '@testing-library/jest-dom/vitest'
 import { cleanup } from '@testing-library/react'
-import { afterAll, afterEach, beforeAll } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach } from 'vitest'
+import { setMatchMedia } from './matchMedia'
 import { server } from './server'
 
 class ResizeObserverStub implements ResizeObserver {
@@ -12,6 +13,7 @@ class ResizeObserverStub implements ResizeObserver {
 globalThis.ResizeObserver = globalThis.ResizeObserver ?? ResizeObserverStub
 
 beforeAll(() => server.listen())
+beforeEach(() => setMatchMedia(true))
 afterEach(() => {
   cleanup()
   server.resetHandlers()

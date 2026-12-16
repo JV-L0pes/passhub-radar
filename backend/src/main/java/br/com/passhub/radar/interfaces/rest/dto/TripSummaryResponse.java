@@ -20,6 +20,8 @@ public record TripSummaryResponse(
 		Instant observedAt,
 		String classification,
 		Long typicalPriceCents,
+		Long lowerBandCents,
+		Long upperBandCents,
 		Double variationFromTypicalPercent,
 		int sampleSize,
 		int minSamples) {
@@ -40,6 +42,8 @@ public record TripSummaryResponse(
 				analysis.current().observedAt(),
 				analysis.classification().name(),
 				statistics == null ? null : statistics.typicalPriceCents(),
+				statistics == null ? null : statistics.lowerBandCents(),
+				statistics == null ? null : statistics.upperBandCents(),
 				statistics == null ? null : statistics.variationFromTypicalPercent(),
 				analysis.sampleSize(),
 				analysis.minSamples());
