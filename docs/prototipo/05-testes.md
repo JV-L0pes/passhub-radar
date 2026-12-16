@@ -40,9 +40,9 @@ Desenvolvimento guiado por testes (TDD): cada comportamento novo nasce de um tes
 ## Números atuais da suíte
 
 - Back-end: **30 testes** (18 de domínio + 11 de integração HTTP/PostgreSQL + 1 de contexto/Flyway).
-- Front-end: **49 testes** em 8 arquivos (formatação, classificação, filtro por status e URL, busca sem acento, badge, cartão, painel com KPIs/panorama/distribuição/tabela/cartões, detalhe).
-- E2E Playwright: **8 testes** (indicadores + panorama + distribuição + tabela, filtro por abas, filtro pelo menu lateral refletido na URL, busca com limpeza, detalhe com gráfico, histórico insuficiente, viagem inexistente, mobile 390×844 com cartões e sem overflow horizontal).
-- Verificação visual complementar: dashboard escuro (sidebar + topbar + KPIs + panorama de preços + distribuição + tabela/cartões) e detalhe conferidos por screenshot em 390, 1024, 1440 e 1920 px; sem rolagem horizontal em 768, 1024, 1536 e 1920 px.
+- Front-end: **50 testes** em 9 arquivos (formatação, classificação, filtro por status e URL, busca sem acento, badge, cartão, painel com KPIs/panorama/distribuição/tabela/cartões, detalhe, alternância de tema claro/escuro).
+- E2E Playwright: **9 testes** (indicadores + panorama + distribuição + tabela, filtro por abas, navegação pelo menu do topo refletida na URL, busca com limpeza, alternância de tema com persistência, detalhe com gráfico, histórico insuficiente, viagem inexistente, mobile 390×844 com cartões e sem overflow horizontal).
+- Verificação visual complementar: dashboard editorial no sistema Ink (topbar + hero + rail + indicadores + panorama + distribuição + tabela/cartões) e detalhe conferidos por screenshot nos temas claro e escuro em 390, 1024, 1440 e 1920 px; sem rolagem horizontal.
 - A tabela aparece em telas `>= 768px` e os cartões em telas menores (`useMediaQuery`), evitando DOM duplicado; os testes de componente cobrem os dois modos.
 
 ## Qualidade contínua no repositório

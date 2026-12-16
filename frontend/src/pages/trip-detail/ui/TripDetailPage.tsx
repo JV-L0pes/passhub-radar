@@ -4,17 +4,12 @@ import {
   ArrowLeft,
   CalendarBlank,
   CaretDown,
-  Clock,
-  Info,
   WarningCircle,
 } from '@phosphor-icons/react'
 import { useCallback } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { fetchTripDetail } from '@/entities/trip/api/tripApi'
-import {
-  classificationHeadline,
-  describeDetail,
-} from '@/entities/trip/lib/classification'
+import { classificationHeadline, describeDetail } from '@/entities/trip/lib/classification'
 import type { TripDetail } from '@/entities/trip/model/types'
 import { TripStatusBadge } from '@/entities/trip/ui/TripStatusBadge'
 import { ApiError } from '@/shared/api/http'
@@ -27,7 +22,6 @@ import {
 } from '@/shared/lib/format'
 import { useResource } from '@/shared/lib/useResource'
 import { Button } from '@/shared/ui/button'
-import { Card, CardContent } from '@/shared/ui/card'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { PriceHistoryChart } from '@/widgets/price-history-chart/ui/PriceHistoryChart'
 import { TripContextPanel } from '@/widgets/trip-context/ui/TripContextPanel'
@@ -48,16 +42,21 @@ export function TripDetailPage() {
   const resource = useResource(loadTrip)
 
   return (
-    <div className="mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+    <div className="shell pt-8 pb-16 sm:pt-10">
       <Link
         to="/"
-        className="inline-flex items-center gap-1.5 rounded-lg px-1 py-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
+        className="label group inline-flex items-center gap-2 text-ash transition-colors duration-300 hover:text-ink"
       >
-        <ArrowLeft size={15} weight="bold" aria-hidden="true" />
+        <ArrowLeft
+          size={14}
+          weight="bold"
+          className="transition-transform duration-300 group-hover:-translate-x-0.5"
+          aria-hidden="true"
+        />
         Voltar ao radar
       </Link>
 
-      <div className="mt-5">
+      <div className="mt-7">
         {resource.status === 'loading' && <DetailLoading />}
         {resource.status === 'error' &&
           (resource.error instanceof ApiError && resource.error.status === 404 ? (
@@ -77,16 +76,35 @@ function DetailLoading() {
       <div role="status" className="sr-only">
         Carregando detalhes da viagem…
       </div>
-      <div className="space-y-4 sm:space-y-5" aria-hidden="true">
-        <Skeleton className="h-[268px] rounded-xl" />
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div aria-hidden="true">
+        <div className="grid gap-10 border-b-2 border-ink pb-10 lg:grid-cols-[1.12fr_1fr]">
+          <div>
+            <Skeleton className="h-2.5 w-48" />
+            <Skeleton className="mt-6 h-16 w-72 sm:h-20 sm:w-96" />
+            <Skeleton className="mt-5 h-3 w-52" />
+          </div>
+          <div className="flex flex-col justify-end">
+            <Skeleton className="h-2.5 w-20" />
+            <Skeleton className="mt-4 h-14 w-56" />
+            <Skeleton className="mt-6 h-6 w-64" />
+            <Skeleton className="mt-3 h-3 w-full max-w-sm" />
+          </div>
+        </div>
+        <div className="grid grid-cols-2 border-b border-rule lg:grid-cols-4">
           {[0, 1, 2, 3].map((item) => (
-            <Skeleton key={item} className="h-[124px] rounded-xl" />
+            <div
+              key={item}
+              className="border-b border-rule p-5 sm:p-6 lg:border-b-0 lg:border-r lg:last:border-r-0"
+            >
+              <Skeleton className="h-2.5 w-20" />
+              <Skeleton className="mt-4 h-6 w-28" />
+              <Skeleton className="mt-3 h-2.5 w-24" />
+            </div>
           ))}
         </div>
-        <div className="grid gap-4 lg:grid-cols-12">
-          <Skeleton className="h-[420px] rounded-xl lg:col-span-8" />
-          <Skeleton className="h-[420px] rounded-xl lg:col-span-4" />
+        <div className="grid gap-10 py-10 lg:grid-cols-[1fr_19rem]">
+          <Skeleton className="h-[360px] w-full" />
+          <Skeleton className="h-[300px] w-full" />
         </div>
       </div>
     </>
@@ -95,37 +113,32 @@ function DetailLoading() {
 
 function NotFoundState() {
   return (
-    <Card className="[--card-spacing:0]">
-      <div className="flex flex-col items-center justify-center px-6 py-16 text-center">
-        <span className="flex size-11 items-center justify-center rounded-full bg-muted text-muted-foreground">
-          <AirplaneTilt size={22} weight="bold" aria-hidden="true" />
-        </span>
-        <h2 className="mt-4 text-base font-semibold text-foreground">Viagem não encontrada</h2>
-        <p className="mt-1.5 max-w-md text-sm leading-relaxed text-muted-foreground">
-          Esta viagem não está no radar ou o endereço está incorreto. Volte ao painel para ver as
-          viagens monitoradas.
-        </p>
-      </div>
-    </Card>
+    <div className="border border-dashed border-rule px-6 py-20 text-center">
+      <p className="label text-ash">Fora do radar</p>
+      <h2 className="display mt-4 text-[clamp(1.8rem,3.2vw,2.6rem)] text-ink">
+        Viagem não encontrada
+      </h2>
+      <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-ash">
+        Esta viagem não está no radar ou o endereço está incorreto. Volte ao painel para ver as
+        viagens monitoradas.
+      </p>
+    </div>
   )
 }
 
 function ErrorState({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
-    <div
-      role="alert"
-      className="flex flex-col items-center justify-center rounded-xl border border-above-line bg-above-soft/40 px-6 py-14 text-center"
-    >
-      <span className="flex size-10 items-center justify-center rounded-full bg-above-soft text-above-ink">
-        <WarningCircle size={20} weight="bold" aria-hidden="true" />
-      </span>
-      <p className="mt-4 max-w-md text-sm font-medium text-foreground">{message}</p>
-      <Button
-        variant="outline"
-        onClick={onRetry}
-        className="mt-5 h-9 rounded-lg border-border bg-card px-4 text-sm"
-      >
-        <ArrowClockwise size={15} weight="bold" aria-hidden="true" />
+    <div role="alert" className="border border-brick bg-brick-soft px-6 py-12 sm:px-10">
+      <p className="label flex items-center gap-2 text-brick">
+        <WarningCircle size={14} weight="bold" aria-hidden="true" />
+        Erro de conexão
+      </p>
+      <h2 className="display mt-4 text-[clamp(1.6rem,2.8vw,2.2rem)] text-ink">
+        O radar não conseguiu carregar esta viagem
+      </h2>
+      <p className="mt-3 max-w-lg text-sm leading-relaxed text-ash">{message}</p>
+      <Button variant="outline" onClick={onRetry} className="mt-6">
+        <ArrowClockwise size={14} weight="bold" aria-hidden="true" />
         Tentar novamente
       </Button>
     </div>
@@ -142,121 +155,107 @@ function DetailContent({ detail }: { detail: TripDetail }) {
         : `Viagem ${formatDaysUntil(days)}`
 
   return (
-    <div className="space-y-4 sm:space-y-5">
-      <Card className="surface-glow [--card-spacing:--spacing(6)]">
-        <CardContent>
-          <div className="grid gap-8 lg:grid-cols-[1.15fr_1fr] lg:items-end">
-            <div>
-              <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
-                <CalendarBlank size={14} aria-hidden="true" />
-                <span>
-                  {capitalize(formatWeekday(detail.departureWeekday))},{' '}
-                  {formatDate(detail.departureDate)}
-                </span>
-                <span className="text-muted-foreground/50" aria-hidden="true">
-                  ·
-                </span>
-                <span>{countdown}</span>
-              </p>
-              <h1
-                aria-label={`${detail.origin.iata} para ${detail.destination.iata}`}
-                className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-4xl font-semibold tracking-tight text-foreground sm:text-5xl"
-              >
-                <span>{detail.origin.iata}</span>
-                <AirplaneTilt
-                  size={24}
-                  weight="fill"
-                  className="rotate-45 text-signal"
-                  aria-hidden="true"
-                />
-                <span>{detail.destination.iata}</span>
-              </h1>
-              <p className="mt-2 flex flex-wrap items-center gap-x-1.5 text-sm text-muted-foreground sm:text-base">
-                <span>{detail.origin.city}</span>
-                <span aria-hidden="true">→</span>
-                <span>{detail.destination.city}</span>
-              </p>
-              <div className="mt-5 flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted/40 px-2.5 py-1">
-                  <Clock size={12} aria-hidden="true" />
-                  Atualizado em {formatDateTime(detail.current.observedAt)}
-                </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted/40 px-2.5 py-1">
-                  Preços em BRL
-                </span>
-              </div>
-            </div>
+    <div>
+      <header className="grid gap-9 border-b-2 border-ink pb-10 lg:grid-cols-[1.12fr_1fr] lg:gap-14">
+        <div>
+          <p className="label flex flex-wrap items-center gap-x-2 gap-y-1 text-ash">
+            <CalendarBlank size={13} aria-hidden="true" />
+            <span>
+              {capitalize(formatWeekday(detail.departureWeekday))}, {formatDate(detail.departureDate)}
+            </span>
+            <span aria-hidden="true">·</span>
+            <span>{countdown}</span>
+          </p>
+          <h1
+            aria-label={`${detail.origin.iata} para ${detail.destination.iata}`}
+            className="display mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[clamp(3rem,7vw,5.6rem)] text-ink"
+          >
+            <span>{detail.origin.iata}</span>
+            <AirplaneTilt
+              weight="fill"
+              className="size-[0.5em] text-gold"
+              aria-hidden="true"
+            />
+            <span>{detail.destination.iata}</span>
+          </h1>
+          <p className="mt-4 flex flex-wrap items-center gap-x-2 text-base text-ash">
+            <span>{detail.origin.city}</span>
+            <span aria-hidden="true">→</span>
+            <span>{detail.destination.city}</span>
+          </p>
+          <p className="label mt-6 text-ash">
+            Atualizado em {formatDateTime(detail.current.observedAt)} · Preços em BRL
+          </p>
+        </div>
 
-            <div className="lg:border-l lg:border-border/70 lg:pl-8">
-              <p className="text-xs font-medium text-muted-foreground">Preço atual</p>
-              <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-2">
-                <p className="text-4xl font-semibold tracking-tight text-foreground tabular-nums sm:text-5xl">
-                  {formatBRL(detail.current.priceCents)}
-                </p>
-                <TripStatusBadge classification={detail.classification} />
-              </div>
-              <h2 className="mt-4 text-base font-semibold text-foreground sm:text-lg">
-                {classificationHeadline(detail.classification)}
-              </h2>
-              <p className="mt-1 max-w-lg text-sm leading-relaxed text-muted-foreground">
-                {describeDetail(detail)}
-              </p>
-            </div>
+        <div className="flex flex-col justify-end lg:pl-2">
+          <p className="label text-ash">Preço atual</p>
+          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-3">
+            <p className="display text-[clamp(2.8rem,5.4vw,4.4rem)] text-ink tabular-nums">
+              {formatBRL(detail.current.priceCents)}
+            </p>
+            <TripStatusBadge classification={detail.classification} />
           </div>
-        </CardContent>
-      </Card>
+          <h2 className="display mt-6 max-w-[18ch] text-[clamp(1.35rem,2.2vw,1.85rem)] leading-[1.05] text-ink">
+            {classificationHeadline(detail.classification)}
+          </h2>
+          <p className="mt-3 max-w-[46ch] text-sm leading-relaxed text-ash">
+            {describeDetail(detail)}
+          </p>
+        </div>
+      </header>
 
       <TripStatisticsGrid detail={detail} />
 
-      <div className="grid gap-4 lg:grid-cols-12">
+      <div className="grid gap-10 py-10 lg:grid-cols-[1fr_19rem] lg:gap-14 xl:grid-cols-[1fr_21rem]">
         <PriceHistoryChart
           history={detail.history}
           statistics={detail.statistics}
           classification={detail.classification}
           windowDays={detail.windowDays}
-          className="lg:col-span-8"
         />
-        <TripContextPanel detail={detail} className="lg:col-span-4" />
+        <TripContextPanel detail={detail} className="lg:border-l lg:border-rule lg:pl-8" />
       </div>
 
-      <Card className="[--card-spacing:0]">
+      <section className="border-t border-rule">
         <details className="group">
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-sm font-medium text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none">
+          <summary className="label flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-ink">
             <span className="inline-flex items-center gap-2">
-              <Info size={15} className="text-signal" aria-hidden="true" />
+              <CaretDown
+                size={13}
+                weight="bold"
+                className="text-ash transition-transform duration-300 group-open:rotate-180"
+                aria-hidden="true"
+              />
               Como o radar calcula
             </span>
-            <CaretDown
-              size={15}
-              className="text-muted-foreground transition-transform group-open:rotate-180"
-              aria-hidden="true"
-            />
+            <span className="text-ash">Metodologia</span>
           </summary>
-          <div className="grid gap-5 border-t border-border/70 px-5 py-5 text-sm leading-relaxed text-muted-foreground sm:grid-cols-3">
+          <div className="grid gap-6 border-t border-rule pt-6 pb-8 sm:grid-cols-3">
             <div>
-              <p className="text-xs font-medium text-foreground">Mesma viagem, mesmo histórico.</p>
-              <p className="mt-1 text-xs leading-relaxed">
+              <p className="text-sm font-semibold text-ink">Mesma viagem, mesmo histórico.</p>
+              <p className="mt-1.5 text-sm leading-relaxed text-ash">
                 O preço atual é comparado só com cotações anteriores desta rota e data de ida.
               </p>
             </div>
             <div>
-              <p className="text-xs font-medium text-foreground">
+              <p className="text-sm font-semibold text-ink">
                 Janela de {detail.windowDays} dias e mínimo de {detail.minSamples} cotações.
               </p>
-              <p className="mt-1 text-xs leading-relaxed">
+              <p className="mt-1.5 text-sm leading-relaxed text-ash">
                 Sem amostra suficiente, o radar admite que ainda não sabe.
               </p>
             </div>
             <div>
-              <p className="text-xs font-medium text-foreground">Quartis, não média.</p>
-              <p className="mt-1 text-xs leading-relaxed">
+              <p className="text-sm font-semibold text-ink">Quartis, não média.</p>
+              <p className="mt-1.5 text-sm leading-relaxed text-ash">
                 Bom preço é estar no quartil mais barato (até o P25); acima do normal é passar do
                 P75.
               </p>
             </div>
           </div>
         </details>
-      </Card>
+      </section>
     </div>
   )
 }

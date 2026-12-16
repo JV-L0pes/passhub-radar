@@ -1,54 +1,40 @@
 import type { ReactNode } from 'react'
-import { AirplaneTilt, ChartLineUp, TrendDown, TrendUp } from '@phosphor-icons/react'
 import { cn } from 'cn'
 import { classificationTone } from '@/entities/trip/lib/classification'
 import type { Classification, TripSummary } from '@/entities/trip/model/types'
 import { TONE_STYLES } from '@/entities/trip/ui/toneStyles'
-import { Card, CardContent } from '@/shared/ui/card'
 
 interface RadarKpiGridProps {
   trips: TripSummary[]
 }
 
-interface KpiCardProps {
+interface KpiCellProps {
   label: string
   value: string
   hint: string
-  icon: typeof AirplaneTilt
   tone?: 'muted' | 'good' | 'above'
   children?: ReactNode
 }
 
-function KpiCard({ label, value, hint, icon: Icon, tone = 'muted', children }: KpiCardProps) {
+function KpiCell({ label, value, hint, tone = 'muted', children }: KpiCellProps) {
   return (
-    <Card className="[--card-spacing:--spacing(5)]">
-      <CardContent className="flex flex-col">
-        <div className="flex items-start justify-between gap-3">
-          <p className="text-sm font-medium text-muted-foreground">{label}</p>
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-border bg-muted/50 text-muted-foreground">
-            <Icon size={16} weight="bold" aria-hidden="true" />
-          </span>
-        </div>
-        <p className="mt-3 text-3xl font-semibold tracking-tight text-foreground tabular-nums">
-          {value}
+    <div className="border-b border-rule p-5 [&:nth-child(odd)]:border-r sm:p-6 lg:border-b-0 lg:border-r lg:[&:nth-child(odd)]:border-r lg:last:border-r-0">
+      <p className="label text-ash">{label}</p>
+      <p className="display mt-4 text-[clamp(2.4rem,4.2vw,3.5rem)] leading-[0.85] tracking-[-0.05em] text-ink tabular-nums">
+        {value}
+      </p>
+      <div className="mt-4 flex items-end justify-between gap-3">
+        <p
+          className={cn(
+            'text-xs leading-relaxed',
+            tone === 'good' ? 'text-gold' : tone === 'above' ? 'text-brick' : 'text-ash',
+          )}
+        >
+          {hint}
         </p>
-        <div className="mt-2 flex items-end justify-between gap-3">
-          <p
-            className={cn(
-              'text-xs leading-relaxed',
-              tone === 'good'
-                ? 'text-good-ink'
-                : tone === 'above'
-                  ? 'text-above-ink'
-                  : 'text-muted-foreground',
-            )}
-          >
-            {hint}
-          </p>
-          {children}
-        </div>
-      </CardContent>
-    </Card>
+        {children}
+      </div>
+    </div>
   )
 }
 
@@ -81,43 +67,39 @@ export function RadarKpiGrid({ trips }: RadarKpiGridProps) {
       : `${aboveCount} ${plural(aboveCount, 'viagem', 'viagens')} no quartil mais caro`
 
   return (
-    <section aria-label="Indicadores do radar" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      <KpiCard
+    <section
+      aria-label="Indicadores do radar"
+      className="mt-12 grid grid-cols-2 border-t-2 border-ink lg:grid-cols-4 lg:border-b lg:border-rule"
+    >
+      <KpiCell
         label="Viagens monitoradas"
         value={String(trips.length)}
         hint="com histórico próprio"
-        icon={AirplaneTilt}
       >
-        <div className="flex shrink-0 items-end gap-1" aria-hidden="true">
+        <div className="flex shrink-0 items-center gap-1" aria-hidden="true">
           {trips.map((trip) => (
             <span
               key={trip.tripId}
-              className={cn(
-                'h-4 w-1.5 rounded-full',
-                TONE_STYLES[classificationTone(trip.classification)].dot,
-              )}
+              className={cn('size-1.5', TONE_STYLES[classificationTone(trip.classification)].dot)}
             />
           ))}
         </div>
-      </KpiCard>
-      <KpiCard
+      </KpiCell>
+      <KpiCell
         label="Bom preço agora"
         value={String(goodCount)}
         hint={goodHint}
-        icon={TrendDown}
         tone={goodCount > 0 ? 'good' : 'muted'}
       />
-      <KpiCard
+      <KpiCell
         label="Cotações no histórico"
         value={String(totalQuotes)}
         hint="coletas diárias no histórico recente"
-        icon={ChartLineUp}
       />
-      <KpiCard
+      <KpiCell
         label="Acima do normal"
         value={String(aboveCount)}
         hint={aboveHint}
-        icon={TrendUp}
         tone={aboveCount > 0 ? 'above' : 'muted'}
       />
     </section>

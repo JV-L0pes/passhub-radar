@@ -36,7 +36,7 @@ Decisões:
 
 ## Front-end — Feature-Sliced Design
 
-Stack: React + TypeScript + Vite + Tailwind CSS + shadcn/ui (tema escuro, fonte Geist, componentes shadcn: Card, Button, Badge, Tabs, Input, Table, Progress, Chart, Skeleton). Layout de dashboard premium: sidebar funcional (filtros via `?status=`), topbar, KPIs, panorama de preços, distribuição em donut, tabela no desktop e cartões no mobile, busca por rota/cidade.
+Stack: React + TypeScript + Vite + Tailwind CSS + shadcn/ui (componentes próprios: Button, Tabs, Input, Table, Chart, Skeleton), com o sistema visual "Ink" do portfólio do autor: paleta papel/tinta/dourado (`#FBFBF9`, `#0D0D0C`, `#8A6B00`/`#F3CA4D`, tinta invertida no escuro), tipografia Archivo variável (eixo `wdth`) + Martian Mono para rótulos, cantos retos, réguas finas e um único matiz de destaque. Tema claro e escuro via `data-theme` no `<html>`, persistido em `localStorage` e com troca por revelação circular (`View Transitions`) ancorada no botão. Layout editorial: topbar com navegação por filtros (`?status=`), hero tipográfico com rail de metodologia, faixa de indicadores, panorama de preços, distribuição em barra segmentada, tabela no desktop e cartões no mobile, busca por rota/cidade.
 
 ```
 frontend/src/

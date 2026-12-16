@@ -103,8 +103,8 @@ Testes:
 
 ```bash
 cd backend && ./mvnw test                      # 30 testes: domínio + integração HTTP→PostgreSQL (Testcontainers)
-cd frontend && pnpm test                       # 49 testes de unidade/componentes (Vitest + Testing Library + MSW)
-cd frontend && pnpm e2e                        # 8 testes E2E (Playwright) com back + front + banco reais
+cd frontend && pnpm test                       # 50 testes de unidade/componentes (Vitest + Testing Library + MSW)
+cd frontend && pnpm e2e                        # 9 testes E2E (Playwright) com back + front + banco reais
 ```
 
 Para o E2E, deixe o banco no ar (`docker compose up -d`) e instale o Chromium uma vez com `cd frontend && pnpm exec playwright install chromium`. O Playwright sobe o back-end de teste na porta `18080` e o Vite na `5173` (pode sobrescrever com `E2E_BACKEND_PORT` / `E2E_FRONTEND_PORT`).
@@ -114,7 +114,8 @@ Para o E2E, deixe o banco no ar (`docker compose up -d`) e instale o Chromium um
 ```
 backend/    API REST em Spring Boot (monolito modular, DDD no contexto "radar")
 frontend/   SPA em React + Vite + TypeScript + Tailwind + shadcn/ui (Feature-Sliced Design),
-            dashboard escuro com sidebar, KPIs, panorama de preços, distribuição e tabela/cartões
+            dashboard editorial no sistema "Ink" (Archivo + Martian Mono, papel/tinta/dourado),
+            com tema claro e escuro, KPIs, panorama de preços, distribuição, tabela/cartões
 docs/       documentação institucional e de protótipo
 ```
 

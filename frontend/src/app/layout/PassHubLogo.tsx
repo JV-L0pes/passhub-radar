@@ -5,27 +5,19 @@ export function PassHubLogo() {
     <Link
       to="/"
       aria-label="PassHub, Radar de preços, ir para o início"
-      className="inline-flex items-center gap-2.5 rounded-lg focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
+      className="group inline-flex items-center gap-3"
     >
       <span
-        className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground"
+        className="display grid size-[34px] shrink-0 place-items-center bg-ink text-[0.68rem] tracking-[-0.02em] text-paper transition-transform duration-500 ease-[var(--ease)] group-hover:-rotate-90"
         aria-hidden="true"
       >
-        <svg viewBox="0 0 24 24" className="size-[18px]" fill="none" aria-hidden="true">
-          <path
-            d="M12 12 19.5 4.5"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-          />
-          <circle cx="12" cy="12" r="7.5" stroke="currentColor" strokeWidth="1.6" opacity="0.5" />
-          <circle cx="12" cy="12" r="3.5" stroke="currentColor" strokeWidth="1.6" opacity="0.8" />
-          <circle cx="12" cy="12" r="1.6" fill="currentColor" />
-        </svg>
+        PH
       </span>
-      <span className="flex flex-col leading-none">
-        <span className="text-[15px] font-semibold tracking-tight text-foreground">PassHub</span>
-        <span className="mt-1 text-[10px] font-medium text-muted-foreground">Radar de preços</span>
+      <span className="flex items-baseline gap-2.5">
+        <span className="text-[15px] leading-none font-bold tracking-[-0.02em] text-ink">
+          PassHub
+        </span>
+        <span className="label hidden text-ash md:inline">Radar de preços</span>
       </span>
     </Link>
   )

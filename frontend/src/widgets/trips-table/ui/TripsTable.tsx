@@ -1,4 +1,4 @@
-import { ArrowUpRight } from '@phosphor-icons/react'
+import { AirplaneTilt, ArrowUpRight } from '@phosphor-icons/react'
 import { Link, useNavigate } from 'react-router-dom'
 import { cn } from 'cn'
 import type { Classification, TripSummary } from '@/entities/trip/model/types'
@@ -18,13 +18,13 @@ interface TripsTableProps {
 }
 
 function variationClass(classification: Classification): string {
-  if (classification === 'GOOD_PRICE') return 'text-good-ink'
-  if (classification === 'ABOVE_NORMAL') return 'text-above-ink'
-  return 'text-muted-foreground'
+  if (classification === 'GOOD_PRICE') return 'text-gold'
+  if (classification === 'ABOVE_NORMAL') return 'text-brick'
+  return 'text-ash'
 }
 
-const CELL = 'px-3 py-3.5 first:pl-5 last:pr-5'
-const HEAD = 'h-10 px-3 py-3 text-xs font-medium text-muted-foreground first:pl-5 last:pr-5'
+const CELL = 'px-3 py-4 first:pl-0 last:pr-0'
+const HEAD = 'label h-10 px-3 py-3 text-ash first:pl-0 last:pr-0'
 
 export function TripsTable({ trips }: TripsTableProps) {
   const navigate = useNavigate()
@@ -32,13 +32,13 @@ export function TripsTable({ trips }: TripsTableProps) {
   return (
     <Table>
       <TableHeader>
-        <TableRow className="border-border/70 hover:bg-transparent">
+        <TableRow className="border-b border-ink hover:bg-transparent">
           <TableHead className={HEAD}>Rota</TableHead>
           <TableHead className={HEAD}>Data de ida</TableHead>
           <TableHead className={cn(HEAD, 'text-right')}>Preço atual</TableHead>
           <TableHead className={cn(HEAD, 'hidden text-right lg:table-cell')}>Preço típico</TableHead>
           <TableHead className={cn(HEAD, 'hidden text-right xl:table-cell')}>Variação</TableHead>
-          <TableHead className={HEAD}>Resultado</TableHead>
+          <TableHead className={cn(HEAD, 'pl-6')}>Resultado</TableHead>
           <TableHead className={cn(HEAD, 'w-10')}>
             <span className="sr-only">Ações</span>
           </TableHead>
@@ -61,30 +61,40 @@ export function TripsTable({ trips }: TripsTableProps) {
                 if ((event.target as HTMLElement).closest('a')) return
                 navigate(`/viagens/${trip.tripId}`)
               }}
-              className="cursor-pointer border-border/60 hover:bg-muted/30"
+              className="group/row cursor-pointer border-rule transition-colors duration-300 hover:bg-hover"
             >
-              <TableCell className={cn(CELL, 'py-3.5')}>
-                <div className="flex items-center gap-1.5 font-mono text-[13px] font-semibold text-foreground">
-                  <span>{trip.origin.iata}</span>
-                  <span className="text-muted-foreground" aria-hidden="true">
-                    →
+              <TableCell className={cn(CELL, 'py-4')}>
+                <div className="flex items-center gap-3">
+                  <span
+                    className="flex size-9 shrink-0 items-center justify-center border border-rule text-ash"
+                    aria-hidden="true"
+                  >
+                    <AirplaneTilt size={15} weight="bold" />
                   </span>
-                  <span>{trip.destination.iata}</span>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5 font-mono text-[11px] font-medium tracking-[0.08em] text-ink uppercase">
+                      <span>{trip.origin.iata}</span>
+                      <span className="text-ash" aria-hidden="true">
+                        →
+                      </span>
+                      <span>{trip.destination.iata}</span>
+                    </div>
+                    <p className="mt-1.5 flex flex-wrap items-center gap-x-1 text-xs text-ash">
+                      <span>{trip.origin.city}</span>
+                      <span aria-hidden="true">→</span>
+                      <span>{trip.destination.city}</span>
+                    </p>
+                  </div>
                 </div>
-                <p className="mt-0.5 flex flex-wrap items-center gap-x-1 text-xs text-muted-foreground">
-                  <span>{trip.origin.city}</span>
-                  <span aria-hidden="true">→</span>
-                  <span>{trip.destination.city}</span>
-                </p>
               </TableCell>
-              <TableCell className={cn(CELL, 'py-3.5')}>
-                <p className="text-[13px] text-foreground">{formatDateShort(trip.departureDate)}</p>
-                <p className="mt-0.5 text-xs text-muted-foreground">{countdown}</p>
+              <TableCell className={cn(CELL, 'py-4')}>
+                <p className="text-xs text-ink">{formatDateShort(trip.departureDate)}</p>
+                <p className="label mt-1.5 text-[0.55rem] text-ash">{countdown}</p>
               </TableCell>
               <TableCell
                 className={cn(
                   CELL,
-                  'py-3.5 text-right font-mono text-[13px] font-medium text-foreground tabular-nums',
+                  'py-4 text-right text-sm font-semibold tracking-[-0.01em] text-ink tabular-nums',
                 )}
               >
                 {formatBRL(trip.currentPriceCents)}
@@ -92,7 +102,7 @@ export function TripsTable({ trips }: TripsTableProps) {
               <TableCell
                 className={cn(
                   CELL,
-                  'hidden py-3.5 text-right font-mono text-[13px] text-muted-foreground tabular-nums lg:table-cell',
+                  'hidden py-4 text-right text-sm text-ash tabular-nums lg:table-cell',
                 )}
               >
                 {trip.typicalPriceCents != null ? formatBRL(trip.typicalPriceCents) : '—'}
@@ -100,24 +110,35 @@ export function TripsTable({ trips }: TripsTableProps) {
               <TableCell
                 className={cn(
                   CELL,
-                  'hidden py-3.5 text-right font-mono text-[13px] font-medium tabular-nums xl:table-cell',
-                  variationClass(trip.classification),
+                  'hidden py-4 text-right lg:table-cell',
                 )}
               >
-                {trip.variationFromTypicalPercent != null
-                  ? formatPercent(trip.variationFromTypicalPercent)
-                  : '—'}
+                <span
+                  className={cn(
+                    'label text-[0.58rem] whitespace-nowrap tabular-nums',
+                    variationClass(trip.classification),
+                  )}
+                >
+                  {trip.variationFromTypicalPercent != null
+                    ? formatPercent(trip.variationFromTypicalPercent)
+                    : '—'}
+                </span>
               </TableCell>
-              <TableCell className={cn(CELL, 'py-3.5')}>
+              <TableCell className={cn(CELL, 'py-4 pl-6')}>
                 <TripStatusBadge classification={trip.classification} />
               </TableCell>
-              <TableCell className={cn(CELL, 'py-3.5 text-right')}>
+              <TableCell className={cn(CELL, 'py-4 text-right')}>
                 <Link
                   to={`/viagens/${trip.tripId}`}
                   aria-label={`Ver detalhes da viagem ${trip.origin.iata} para ${trip.destination.iata}`}
-                  className="inline-flex size-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
+                  className="inline-flex size-8 items-center justify-center text-ash transition-colors duration-300 hover:text-ink"
                 >
-                  <ArrowUpRight size={15} weight="bold" aria-hidden="true" />
+                  <ArrowUpRight
+                    size={15}
+                    weight="bold"
+                    className="transition-transform duration-300 group-hover/row:translate-x-0.5 group-hover/row:-translate-y-0.5"
+                    aria-hidden="true"
+                  />
                 </Link>
               </TableCell>
             </TableRow>

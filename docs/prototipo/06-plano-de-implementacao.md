@@ -22,6 +22,7 @@ Execução native (eu mesmo implemento nesta sessão), em ciclos TDD com commits
 - [x] **11. E2E Playwright** — 6 fluxos contra stack completo, incluindo mobile 390×844.
 - [x] **12. Verificação final e documentação** — suítes verdes, build de produção, screenshots revisados (390/1024/1440/1920 px), sem overflow horizontal em 768/1024/1536/1920 px, README e docs atualizados, push.
 - [x] **13. Refatoração visual premium (dark shadcn dashboard)** — tema escuro com tokens shadcn, fonte Geist, sidebar funcional com filtros por URL, topbar, KPIs, panorama de preços (faixa típica x preço atual), distribuição em donut, tabela desktop / cartões mobile, busca por rota/cidade, detalhe reorganizado (veredito, estatísticas, gráfico, contexto, metodologia). API de resumo ganhou `lowerBandCents`/`upperBandCents`.
+- [x] **14. Redesign no sistema "Ink" do portfólio + tema claro/escuro** — paleta papel/tinta/dourado, Archivo variável + Martian Mono, cantos retos, rótulos em mono, réguas finas, hero tipográfico com rail de metodologia, indicadores em faixa, panorama como ledger, distribuição em barra segmentada, tabela editorial e cartões; botão de tema com `CircleHalf`, `data-theme`, persistência em `localStorage`, preferência do sistema por padrão e revelação circular via View Transitions; gráfico e marcações adaptados aos dois temas.
 
 ## Rastreabilidade com o desafio
 
@@ -39,6 +40,6 @@ Execução native (eu mesmo implemento nesta sessão), em ciclos TDD com commits
 ## Verificação executada
 
 - `backend`: `mvnw.cmd test` → 30 testes, 0 falhas.
-- `frontend`: `pnpm test` → 49 testes, 0 falhas; `pnpm lint` → sem avisos; `pnpm build` → build OK com code splitting.
-- E2E: `pnpm e2e` → 8 testes, 0 falhas, contra PostgreSQL (compose), back-end Spring Boot e Vite reais.
+- `frontend`: `pnpm test` → 50 testes, 0 falhas; `pnpm lint` → sem avisos; `pnpm build` → build OK com code splitting.
+- E2E: `pnpm e2e` → 9 testes, 0 falhas, contra PostgreSQL (compose), back-end Spring Boot e Vite reais.
 - Visual: screenshots do dashboard escuro e do detalhe em 390, 1024, 1440 e 1920 px revisados, sem erros de console; `scrollWidth` sem overflow horizontal em 768, 1024, 1536 e 1920 px.

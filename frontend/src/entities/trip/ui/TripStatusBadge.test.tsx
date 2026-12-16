@@ -15,8 +15,8 @@ describe('TripStatusBadge', () => {
     const { container } = render(<TripStatusBadge classification={classification} />)
 
     expect(screen.getByText(label)).toBeInTheDocument()
-    const icon = container.querySelector('svg')
-    expect(icon).not.toBeNull()
-    expect(icon).toHaveAttribute('aria-hidden', 'true')
+    const indicator = container.querySelector('[data-indicator]')
+    expect(indicator).not.toBeNull()
+    expect(indicator).toHaveAttribute('aria-hidden', 'true')
   })
 })
