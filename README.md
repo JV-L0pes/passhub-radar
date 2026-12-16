@@ -1,10 +1,14 @@
 # PassHub — Radar de Preços
 
-Protótipo de um mini sistema que guarda o histórico de preços de passagens de várias rotas e mostra, de forma clara, se o menor preço atual de cada rota está abaixo ou acima do normal.
+## O que esse projeto faz
+
+O PassHub Radar de Preços guarda o histórico de preços de passagens de várias rotas ao longo do tempo e mostra, de forma clara, se o **menor preço atual de cada rota está abaixo ou acima do normal**. Em vez de o viajante olhar um valor solto na tela e tentar adivinhar se está caro, o radar compara esse valor com o histórico da própria rota e devolve um rótulo curto — bom preço, preço normal, acima do normal ou histórico insuficiente — sempre acompanhado dos números que justificam a resposta.
+
+É um mini sistema full stack: a planilha do piloto é carregada no PostgreSQL, uma API em Spring Boot calcula a análise e uma SPA em React mostra o painel, o ranking de preços, as ofertas da última coleta, a comparação entre companhias e o padrão semanal de preços.
 
 > **Dados do piloto:** a base é a planilha fornecida no desafio, salva em [`data/precos-ficticios.csv`](data/precos-ficticios.csv): **1008 cotações**, **6 rotas**, **4 companhias** e **90 datas de coleta** (15/09/2026 a 13/12/2026). A coluna `data` é a data da coleta da cotação — não é a data de ida da viagem. O número do voo identifica a oferta daquele dia e não se repete de forma estável entre datas. O CSV é carregado no PostgreSQL pela migration `V2__seed_pilot_data.sql`, gerada por [`scripts/generate-seed-sql.mjs`](scripts/generate-seed-sql.mjs).
 
-## 1. Quem usa o radar
+## Quem é o usuário
 
 O usuário final é o **viajante que quer economizar**: alguém que pesquisa passagem pelo celular ou computador para uma viagem a passeio ou para visitar a família, e não é analista de dados. Ele não quer planilha nem gráfico complicado; ele quer uma resposta rápida para uma decisão que já está tomando.
 
@@ -18,7 +22,7 @@ Em menos de cinco segundos olhando a tela, essa pessoa quer saber:
 
 O que ele **não** quer: precisar interpretar média, desvio padrão ou entender de onde veio cada ponto do histórico. Isso fica por trás do rótulo, disponível para quem quiser conferir.
 
-## 2. O que é um "bom preço"
+## O que é um "bom preço"
 
 Para o radar, "bom preço" não é um valor absoluto (R$ 300 é bom? depende da rota), e sim a **posição do menor preço atual dentro do histórico da mesma rota**.
 
@@ -38,7 +42,7 @@ Com isso, a classificação fica:
 
 O rótulo nunca aparece sozinho: ele vem acompanhado da explicação, por exemplo, *"R$ 791,81 está 12,2% acima do preço típico de R$ 706,00 e acima da faixa típica (R$ 655,69 – R$ 744,50)"*. Assim o viajante entende o "porquê" sem precisar de estatística.
 
-## 3. O que pode dar errado se o radar errar
+## O que pode dar errado se o radar errar
 
 O erro mais grave é dizer **"bom preço" quando a passagem está cara**. O viajante compra com medo de perder a oportunidade e paga mais caro do que pagaria esperando; pior, ele confia na ferramenta e depois descobre que foi enganado. Para a PassHub, isso destrói a confiança justamente no momento da decisão de compra.
 
@@ -51,7 +55,7 @@ Por isso o protótipo toma alguns cuidados:
 - **Não promete o futuro.** O radar diz como o preço de hoje se compara ao histórico; não afirma que o preço vai cair nem manda "compre agora".
 - **Evita erro de arredondamento.** Preços são guardados em centavos (inteiro), não em ponto flutuante.
 
-## 4. Que dados guardar (o que é fixo e o que muda)
+## Que dados guardar (o que é fixo e o que muda)
 
 Olhando para a planilha, há três grupos:
 
@@ -73,7 +77,7 @@ A chave natural de uma cotação é `(route_id, observed_date, flight_number, ai
 
 Detalhes do modelo, decisões e o diagrama completo estão em [`docs/`](docs/).
 
-## 5. O que mais ajuda o viajante (além de caro ou barato)
+## O que mais ajuda o viajante (além de caro ou barato)
 
 Tudo isso é mostrado na tela de detalhe da rota, quando o dado existe:
 
@@ -88,7 +92,7 @@ Tudo isso é mostrado na tela de detalhe da rota, quando o dado existe:
 
 Ficam fora do escopo do protótipo (e anotados como próximos passos): alertas de preço, cadastro de novas rotas pela interface, coleta automática de dados reais, ida e volta, bagagem e login.
 
-## 6. Como rodar o protótipo
+## Como rodar o protótipo
 
 Pré-requisitos: Docker (para o PostgreSQL), Java 21 + Maven, Node 24 + pnpm.
 
@@ -117,7 +121,7 @@ cd frontend && pnpm e2e                        # 9 testes E2E (Playwright) com b
 
 Para o E2E, deixe o banco no ar (`docker compose up -d`) e instale o Chromium uma vez com `cd frontend && pnpm exec playwright install chromium`. O Playwright sobe o back-end de teste na porta `18080` e o Vite na `5173` (pode sobrescrever com `E2E_BACKEND_PORT` / `E2E_FRONTEND_PORT`).
 
-## 7. Estrutura do repositório e documentação
+## Estrutura do repositório e documentação
 
 ```
 backend/    API REST em Spring Boot (monolito modular, DDD no contexto "radar")
